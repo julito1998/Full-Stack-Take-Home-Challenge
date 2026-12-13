@@ -1,0 +1,20 @@
+name: full-stack-take-home-challenge
+
+services:
+  database:
+    container_name: postgres-db-challenge
+    image: postgres:19
+    # set shared memory limit when using docker compose
+    shm_size: 256mb
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      POSTGRES_DB: ${POSTGRES_DB:-db_challenge}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/19/docker
+    restart: on-failure:3
+
+volumes:
+  db-data:

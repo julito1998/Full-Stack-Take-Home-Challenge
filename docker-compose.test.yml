@@ -1,0 +1,17 @@
+name: full-stack-take-home-challenge-test
+
+services:
+  database_test:
+    container_name: postgres-db-challenge-test
+    #env_file: 
+    #- path: .env.test
+    image: postgres:19
+    # set shared memory limit when using docker compose
+    shm_size: 256mb
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      POSTGRES_DB: ${POSTGRES_DB:-db_challenge_test}
+    ports:
+      - "${POSTGRES_PORT:-5433}:5432"
+    restart: on-failure:3
