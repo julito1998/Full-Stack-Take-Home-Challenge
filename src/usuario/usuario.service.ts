@@ -1,36 +1,67 @@
-import { Injectable } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
-import { UsuarioEntity } from './usuario.entity.js';
-import { Repository } from 'typeorm';
-import { CrearUsuarioDto } from './dto/crear-usuario.dto.js';
+import { Injectable } from '@nestjs/common'
+import { Usuario } from './domain/usuario.model.js'
+import { CambiosUsuario, UsuarioRepository } from './domain/usuario.repository.abstract.js'
+import { UsuarioNoEncontradoError } from './domain/errors/usuario-no-encontrado.error.js'
+import { CrearUsuarioDto } from './dto/crear-usuario.dto.js'
+import {
+    ActualizarParcialUsuarioDto,
+    ActualizarUsuarioDto,
+} from './dto/actualizar-usuario.dto.js'
 
 @Injectable()
 export class UsuarioService {
-    constructor(
-        @InjectRepository(UsuarioEntity)
-        private usuariosRepository: Repository<UsuarioEntity>
-    ) {}
+    constructor(private readonly usuarioRepository: UsuarioRepository) {}
 
-    findAll(): Promise<UsuarioEntity[]> {
-        return this.usuariosRepository.find();
+    findAll(page: number, limit: number): Promise<Usuario[]> {
+        return this.usuarioRepository.findAll(page, limit)
     }
 
-    findOne(id: number): Promise<UsuarioEntity | null> {
-        return this.usuariosRepository.findOneBy({ id });
+    async findOne(id: number): Promise<Usuario> {
+        const usuario = await this.usuarioRepository.findById(id)
+        if (!usuario) {
+            throw new UsuarioNoEncontradoError()
+        }
+        return usuario
     }
 
     async remove(id: number): Promise<void> {
-        await this.usuariosRepository.delete(id);
+        const existia = await this.usuarioRepository.delete(id)
+        if (!existia) {
+            throw new UsuarioNoEncontradoError()
+        }
     }
 
-    async create(crearUsuarioDto: CrearUsuarioDto): Promise<void> {
-        const { email, password } = crearUsuarioDto;
-        try{
-            await this.usuariosRepository.save({ email, password });
-        }catch(error){
-            throw new Error(`Error creating user:`, {
-                cause: error
-            });
+    create(crearUsuarioDto: CrearUsuarioDto): Promise<void> {
+        const { email, password } = crearUsuarioDto
+        return this.usuarioRepository.create({ email, password })
+    }
+
+    /** PUT: reemplaza los campos editables (el email no es editable). */
+    async replace(
+        id: number,
+        actualizarUsuarioDto: ActualizarUsuarioDto
+    ): Promise<void> {
+        const { password } = actualizarUsuarioDto;
+        const existia = await this.usuarioRepository.update(id, { password })
+        if (!existia) {
+            throw new UsuarioNoEncontradoError()
+        }
+    }
+
+    /** PATCH: modifica solo los campos editables que vienen en el body. */
+    async update(
+        id: number,
+        actualizarParcialUsuarioDto: ActualizarParcialUsuarioDto
+    ): Promise<void> {
+        const { password } = actualizarParcialUsuarioDto
+        const cambios: CambiosUsuario = {}
+        if (password !== undefined) cambios.password = password
+
+        // Con cambios vacíos el repositorio solo comprueba que exista, así
+        // un PATCH con body vacío a un id inexistente también responde 404.
+        const existia = await this.usuarioRepository.update(id, cambios)
+        if (!existia) {
+            throw new UsuarioNoEncontradoError()
         }
     }
 }
