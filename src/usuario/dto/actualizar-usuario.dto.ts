@@ -1,4 +1,12 @@
-import { PickType } from "@nestjs/swagger";
-import { CrearUsuarioDto } from "./crear-usuario.dto.js";
+import { PartialType, PickType } from '@nestjs/swagger'
+import { CrearUsuarioDto } from './crear-usuario.dto.js'
 
-export class ActualizarUsuarioDto extends PickType(CrearUsuarioDto, ['password'] as const) {}
+/** PUT: el email no se puede modificar, solo el password. */
+export class ActualizarUsuarioDto extends PickType(CrearUsuarioDto, [
+    'password',
+] as const) {}
+
+/** PATCH: igual que el anterior, pero con todos los campos opcionales. */
+export class ActualizarParcialUsuarioDto extends PartialType(
+    ActualizarUsuarioDto
+) {}
