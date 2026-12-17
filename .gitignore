@@ -13,6 +13,7 @@ node_modules/
 
 # BUILD
 dist/
+tsconfig.build.tsbuildinfo
 
 # Config
 /.env*
