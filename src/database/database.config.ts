@@ -1,7 +1,7 @@
 import type { DataSourceOptions } from 'typeorm'
 import { config } from '../config.js'
-import { UsuarioEntity } from '../usuario/usuario.entity.js'
-import { NotificacionEntity } from '../notificacion/notificacion.entity.js'
+import { UsuarioEntity } from '../usuario/infrastructure/typeorm/usuario.entity.js'
+import { NotificacionEntity } from '../notificacion/infrastructure/typeorm/notificacion.entity.js'
 
 // Configuración de conexión compartida por la app (TypeOrmModule) y por el
 // CLI de migraciones (data-source.ts).
