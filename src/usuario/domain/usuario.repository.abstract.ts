@@ -1,14 +1,14 @@
 import { Usuario } from './usuario.model.js'
 
 /** Datos para crear un usuario. */
-export type NuevoUsuario = Pick<Usuario, 'email' | 'password'>
+export type NuevoUsuario = Pick<Usuario, 'email' | 'password' | 'isActive'>
 
 /**
  * Campos que se pueden modificar después de crear el usuario. Solo el
  * password es editable en este caso. Sin readonly para que el service pueda
  * armarlo campo por campo.
  */
-export type CambiosUsuario = { -readonly [K in 'password']?: Usuario[K] }
+export type CambiosUsuario = { -readonly [K in 'password' | 'isActive']?: Usuario[K] }
 
 /**
  * Contrato de persistencia de usuarios. El service depende de esta clase,

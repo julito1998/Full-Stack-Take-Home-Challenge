@@ -32,8 +32,8 @@ export class UsuarioService {
     }
 
     create(crearUsuarioDto: CrearUsuarioDto): Promise<void> {
-        const { email, password } = crearUsuarioDto
-        return this.usuarioRepository.create({ email, password })
+        const { email, password, isActive } = crearUsuarioDto;
+        return this.usuarioRepository.create({ email, password, isActive })
     }
 
     /** PUT: reemplaza los campos editables (el email no es editable). */
@@ -41,8 +41,8 @@ export class UsuarioService {
         id: number,
         actualizarUsuarioDto: ActualizarUsuarioDto
     ): Promise<void> {
-        const { password } = actualizarUsuarioDto;
-        const existia = await this.usuarioRepository.update(id, { password })
+        const { password, isActive } = actualizarUsuarioDto;
+        const existia = await this.usuarioRepository.update(id, { password, isActive })
         if (!existia) {
             throw new UsuarioNoEncontradoError()
         }
@@ -53,9 +53,10 @@ export class UsuarioService {
         id: number,
         actualizarParcialUsuarioDto: ActualizarParcialUsuarioDto
     ): Promise<void> {
-        const { password } = actualizarParcialUsuarioDto
+        const { password, isActive } = actualizarParcialUsuarioDto
         const cambios: CambiosUsuario = {}
         if (password !== undefined) cambios.password = password
+        if (isActive !== undefined) cambios.isActive = isActive;
 
         // Con cambios vacíos el repositorio solo comprueba que exista, así
         // un PATCH con body vacío a un id inexistente también responde 404.
