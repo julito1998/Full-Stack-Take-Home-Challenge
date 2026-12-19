@@ -5,7 +5,10 @@ import { UsuarioEntity } from './usuario.entity.js'
 import { Usuario } from '../../domain/usuario.model.js'
 import { toUsuario } from './usuario-entity.mapper.js'
 import { EmailYaRegistradoError } from '../../domain/errors/email-ya-registrado.error.js'
-import { esViolacionDeUnicidad } from '../../../database/postgres-errors.js'
+import {
+    CodigoPostgres,
+    traducirErrorPostgres,
+} from '../../../database/postgres-errors.js'
 import {
     CambiosUsuario,
     NuevoUsuario,
@@ -55,21 +58,13 @@ export class UsuarioTypeOrmRepository implements UsuarioRepository {
         try {
             await this.repository.insert(datos)
         } catch (error) {
-            // La única restricción UNIQUE de "usuarios" (además de la PK, que
-            // genera la base) es la del email. Confiar en la restricción y no
-            // en un SELECT previo evita la condición de carrera entre dos
-            // altas simultáneas con el mismo email.
-            if (esViolacionDeUnicidad(error)) {
-                throw new EmailYaRegistradoError()
-            }
-            throw error
+            throw traducirErrorPostgres(error, {
+                [CodigoPostgres.UniqueViolation]: new EmailYaRegistradoError(),
+            })
         }
     }
 
     async update(id: number, cambios: CambiosUsuario): Promise<boolean> {
-        // update() del Repository de TypeORM sin valores lanza error, así que
-        // con cambios vacíos (PATCH con body vacío, que es válido) solo se
-        // comprueba que el usuario exista.
         if (Object.keys(cambios).length === 0) {
             return this.exists(id)
         }

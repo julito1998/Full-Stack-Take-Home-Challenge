@@ -10,7 +10,6 @@ import { UsuarioTypeOrmRepository } from './infrastructure/typeorm/usuario.repos
     imports: [TypeOrmModule.forFeature([UsuarioEntity])],
     providers: [
         UsuarioService,
-        // El contrato es el token; la implementación con TypeORM se elige aquí.
         { provide: UsuarioRepository, useClass: UsuarioTypeOrmRepository },
     ],
     controllers: [UsuarioController],

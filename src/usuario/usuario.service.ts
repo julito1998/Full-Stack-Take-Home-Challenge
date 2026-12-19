@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common'
 import { Usuario } from './domain/usuario.model.js'
-import { CambiosUsuario, UsuarioRepository } from './domain/usuario.repository.abstract.js'
+import { CambiosUsuario, NuevoUsuario, UsuarioRepository } from './domain/usuario.repository.abstract.js'
 import { UsuarioNoEncontradoError } from './domain/errors/usuario-no-encontrado.error.js'
 import { CrearUsuarioDto } from './dto/crear-usuario.dto.js'
 import {
@@ -33,7 +33,12 @@ export class UsuarioService {
 
     create(crearUsuarioDto: CrearUsuarioDto): Promise<void> {
         const { email, password, isActive } = crearUsuarioDto;
-        return this.usuarioRepository.create({ email, password, isActive })
+        const nuevoUsuario: NuevoUsuario = {
+            email, 
+            password, 
+            isActive : isActive === undefined ? true : isActive
+        }
+        return this.usuarioRepository.create(nuevoUsuario)
     }
 
     /** PUT: reemplaza los campos editables (el email no es editable). */

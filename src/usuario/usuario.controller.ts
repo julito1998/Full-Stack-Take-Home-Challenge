@@ -11,6 +11,11 @@ import {
     Query,
     SerializeOptions,
 } from '@nestjs/common'
+import {
+    ApiBadRequestResponse,
+    ApiConflictResponse,
+    ApiNotFoundResponse,
+} from '@nestjs/swagger'
 import { UsuarioService } from './usuario.service.js'
 import { CrearUsuarioDto } from './dto/crear-usuario.dto.js'
 import {
@@ -18,17 +23,21 @@ import {
     ActualizarUsuarioDto,
 } from './dto/actualizar-usuario.dto.js'
 import { RespuestaUsuarioDto } from './dto/respuesta-usuario.dto.js'
+import {
+    ERROR_400,
+    ERROR_404,
+    ERROR_409,
+} from '../common/swagger/respuestas-error.js'
 import { IdParamDto } from '../common/dto/id-param.dto.js'
 import { PaginacionQueryDto } from '../common/dto/paginacion-query.dto.js'
 
-// Los handlers devuelven el modelo de dominio; ClassSerializerInterceptor (global)
-// lo convierte a RespuestaUsuarioDto y descarta lo que no tenga @Expose().
 @Controller('usuario')
 @SerializeOptions({ type: RespuestaUsuarioDto, excludeExtraneousValues: true })
 export class UsuarioController {
     constructor(private usuarioService: UsuarioService) {}
 
     @Get()
+    @ApiBadRequestResponse(ERROR_400)
     findAll(
         @Query() query: PaginacionQueryDto
     ): Promise<RespuestaUsuarioDto[]> {
@@ -36,29 +45,36 @@ export class UsuarioController {
     }
 
     @Get(':id')
+    @ApiBadRequestResponse(ERROR_400)
+    @ApiNotFoundResponse(ERROR_404)
     findOne(@Param() params: IdParamDto): Promise<RespuestaUsuarioDto> {
         return this.usuarioService.findOne(params.id)
     }
 
     @Post()
+    @ApiBadRequestResponse(ERROR_400)
+    @ApiConflictResponse(ERROR_409)
     @HttpCode(201)
     create(@Body() createUsuarioDto: CrearUsuarioDto): Promise<void> {
         return this.usuarioService.create(createUsuarioDto)
     }
 
     @Put(':id')
+    @ApiBadRequestResponse(ERROR_400)
+    @ApiNotFoundResponse(ERROR_404)
+    @ApiConflictResponse(ERROR_409)
     @HttpCode(204)
     replace(
         @Param() params: IdParamDto,
         @Body() actualizarUsuarioDto: ActualizarUsuarioDto
     ): Promise<void> {
-        return this.usuarioService.replace(
-            params.id,
-            actualizarUsuarioDto
-        )
+        return this.usuarioService.replace(params.id, actualizarUsuarioDto)
     }
 
     @Patch(':id')
+    @ApiBadRequestResponse(ERROR_400)
+    @ApiNotFoundResponse(ERROR_404)
+    @ApiConflictResponse(ERROR_409)
     @HttpCode(204)
     update(
         @Param() params: IdParamDto,
@@ -71,6 +87,8 @@ export class UsuarioController {
     }
 
     @Delete(':id')
+    @ApiBadRequestResponse(ERROR_400)
+    @ApiNotFoundResponse(ERROR_404)
     @HttpCode(204)
     remove(@Param() params: IdParamDto): Promise<void> {
         return this.usuarioService.remove(params.id)
