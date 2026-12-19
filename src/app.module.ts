@@ -1,38 +1,55 @@
-import { Module, ValidationPipe } from '@nestjs/common'
+import {
+    ClassSerializerInterceptor,
+    Module,
+    ValidationPipe,
+} from '@nestjs/common'
 import { config } from './config.js'
-import { APP_FILTER, APP_PIPE } from '@nestjs/core'
-import { QueryFailedFilter } from './common/query-failed.filter.js'
-import { RecursoNoEncontradoFilter } from './common/recurso-no-encontrado.filter.js'
-import { RecursoDuplicadoFilter } from './common/recurso-duplicado.filter.js'
+import { APP_FILTER, APP_INTERCEPTOR, APP_PIPE } from '@nestjs/core'
+import { ErrorInesperadoFilter } from './common/filters/error-inesperado.filter.js'
+import { FormatoErrorFilter } from './common/filters/formato-error.filter.js'
+import { QueryFailedFilter } from './common/filters/query-failed.filter.js'
+import { ErrorDominioFilter } from './common/filters/error-dominio.filter.js'
 import { DataSource } from 'typeorm'
 import { TypeOrmModule } from '@nestjs/typeorm'
 import { NotificacionModule } from './notificacion/notificacion.module.js'
 import { UsuarioModule } from './usuario/usuario.module.js'
+import { erroresDeValidacion } from './common/dto/errores-validacion.js' 
 import { databaseConfig } from './database/database.config.js'
 
 @Module({
     imports: [
         TypeOrmModule.forRoot({
             ...databaseConfig,
+            extra: {
+                statement_timeout: config.postgres.statementTimeoutMs,
+                connectionTimeoutMillis: config.postgres.connectTimeoutMs,
+                max: config.postgres.poolSize,
+            },
             logging: !config.isTest,
             autoLoadEntities: true,
         }),
         NotificacionModule,
         UsuarioModule,
     ],
+
+    // petición → middleware → interceptor → pipe → controller → servicio → interceptor (después) → respuesta
     providers: [
+        // Nest recorre los filtros globales del último al primero y usa el primero cuyo @Catch coincida
+        { provide: APP_FILTER, useClass: ErrorInesperadoFilter },
+        { provide: APP_FILTER, useClass: FormatoErrorFilter },
         { provide: APP_FILTER, useClass: QueryFailedFilter },
-        { provide: APP_FILTER, useClass: RecursoNoEncontradoFilter },
-        { provide: APP_FILTER, useClass: RecursoDuplicadoFilter },
-        // Registrado aquí (y no en main.ts) para que también aplique en los tests.
+        { provide: APP_FILTER, useClass: ErrorDominioFilter },
         {
-            provide: APP_PIPE,
+            provide: APP_PIPE, //transforma las peticiones 
             useValue: new ValidationPipe({
                 whitelist: true,
                 forbidNonWhitelisted: true,
                 transform: true,
+                exceptionFactory: erroresDeValidacion,
             }),
         },
+        // Serializa las respuestas según el @SerializeOptions de cada controller.
+        { provide: APP_INTERCEPTOR, useClass: ClassSerializerInterceptor },
     ],
 })
 export class AppModule {
