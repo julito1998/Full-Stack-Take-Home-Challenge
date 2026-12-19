@@ -49,7 +49,21 @@ class EnvironmentVariables {
     @IsNotEmpty()
     POSTGRES_DB: string
 
-    // Secreto con el que se firman los JWT: mínimo 32 caracteres en todos los ambientes.
+    @IsInt()
+    @Min(1)
+    @Max(60_000)
+    POSTGRES_STATEMENT_TIMEOUT_MS: number = 5_000
+
+    @IsInt()
+    @Min(1)
+    @Max(60_000)
+    POSTGRES_CONNECT_TIMEOUT_MS: number = 3_000
+
+    @IsInt()
+    @Min(1)
+    @Max(100)
+    POSTGRES_POOL_SIZE: number = 10
+
     @IsNotEmpty()
     @MinLength(32)
     JWT_SECRET: string
@@ -86,6 +100,9 @@ export const config = {
         user: env.POSTGRES_USER,
         password: env.POSTGRES_PASSWORD,
         database: env.POSTGRES_DB,
+        statementTimeoutMs: env.POSTGRES_STATEMENT_TIMEOUT_MS,
+        connectTimeoutMs: env.POSTGRES_CONNECT_TIMEOUT_MS,
+        poolSize: env.POSTGRES_POOL_SIZE,
     },
     jwt: {
         secret: env.JWT_SECRET,
