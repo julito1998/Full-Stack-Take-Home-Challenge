@@ -36,7 +36,6 @@ export class NotificacionService {
         }
     }
 
-    /** Si el usuario no existe, el repositorio lanza UsuarioNoEncontradoError. */
     create(crearNotificacionDto: CrearNotificacionDto): Promise<void> {
         const { titulo, contenido, canal, usuarioId } = crearNotificacionDto
         return this.notificacionRepository.create({
@@ -47,7 +46,6 @@ export class NotificacionService {
         })
     }
 
-    /** PUT: reemplaza los campos editables (el usuario no es editable). */
     async replace(
         id: number,
         actualizarNotificacionDto: ActualizarNotificacionDto
@@ -63,7 +61,6 @@ export class NotificacionService {
         }
     }
 
-    /** PATCH: modifica solo los campos editables que vienen en el body. */
     async update(
         id: number,
         actualizarParcialNotificacionDto: ActualizarParcialNotificacionDto
@@ -74,8 +71,6 @@ export class NotificacionService {
         if (contenido !== undefined) cambios.contenido = contenido
         if (canal !== undefined) cambios.canal = canal
 
-        // Con cambios vacíos el repositorio solo comprueba que exista, así
-        // un PATCH con body vacío a un id inexistente también responde 404.
         const existia = await this.notificacionRepository.update(id, cambios)
         if (!existia) {
             throw new NotificacionNoEncontradaError()

@@ -10,7 +10,6 @@ import { NotificacionTypeOrmRepository } from './infrastructure/typeorm/notifica
     imports: [TypeOrmModule.forFeature([NotificacionEntity])],
     providers: [
         NotificacionService,
-        // El contrato es el token; la implementación con TypeORM se elige aquí.
         {
             provide: NotificacionRepository,
             useClass: NotificacionTypeOrmRepository,

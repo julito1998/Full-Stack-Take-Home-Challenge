@@ -10,7 +10,10 @@ import {
     NuevaNotificacion,
 } from '../../domain/notificacion.repository.abstract.js'
 import { UsuarioNoEncontradoError } from '../../../usuario/domain/errors/usuario-no-encontrado.error.js'
-import { esViolacionDeClaveForanea } from '../../../database/postgres-errors.js'
+import {
+    CodigoPostgres,
+    traducirErrorPostgres,
+} from '../../../database/postgres-errors.js'
 
 @Injectable()
 export class NotificacionTypeOrmRepository implements NotificacionRepository {
@@ -62,21 +65,14 @@ export class NotificacionTypeOrmRepository implements NotificacionRepository {
                 usuario: { id: usuarioId },
             })
         } catch (error) {
-            // La única clave foránea de "notificaciones" es la del usuario.
-            // Confiar en ella y no en un SELECT previo evita la condición de
-            // carrera con un usuario que se borra mientras se crea la
-            // notificación.
-            if (esViolacionDeClaveForanea(error)) {
-                throw new UsuarioNoEncontradoError()
-            }
-            throw error
+            throw traducirErrorPostgres(error, {
+                [CodigoPostgres.ForeignKeyViolation]:
+                    new UsuarioNoEncontradoError('usuarioId'),
+            })
         }
     }
 
     async update(id: number, cambios: CambiosNotificacion): Promise<boolean> {
-        // update() del Repository de TypeORM sin valores lanza error, así que
-        // con cambios vacíos (PATCH con body vacío, que es válido) solo se
-        // comprueba que la notificación exista.
         if (Object.keys(cambios).length === 0) {
             return this.repository.existsBy({ id })
         }

@@ -3,10 +3,6 @@ import { Expose, Type } from 'class-transformer'
 import { RespuestaUsuarioDto } from '../../usuario/dto/respuesta-usuario.dto.js'
 import { CanalNotificacion } from '../domain/notificacion.model.js'
 
-/**
- * Forma de la respuesta de una notificación. La serializa `ClassSerializerInterceptor`
- * con `excludeExtraneousValues: true`: solo salen las propiedades con `@Expose()`.
- */
 export class RespuestaNotificacionesDto {
     @ApiProperty({ type: Number })
     @Expose()
@@ -28,7 +24,6 @@ export class RespuestaNotificacionesDto {
     @Expose()
     canal: CanalNotificacion
 
-    // Solo viene cuando la relación fue cargada (no cuando se anida en un usuario).
     @ApiPropertyOptional({ type: () => RespuestaUsuarioDto })
     @Expose()
     @Type(() => RespuestaUsuarioDto)

@@ -11,6 +11,7 @@ import {
     Query,
     SerializeOptions,
 } from '@nestjs/common'
+import { ApiBadRequestResponse, ApiNotFoundResponse } from '@nestjs/swagger'
 import { NotificacionService } from './notificacion.service.js'
 import { CrearNotificacionDto } from './dto/crear-notificacion.dto.js'
 import {
@@ -18,11 +19,10 @@ import {
     ActualizarParcialNotificacionDto,
 } from './dto/actualizar-notificacion.dto.js'
 import { RespuestaNotificacionesDto } from './dto/respuesta-notificaciones.dto.js'
+import { ERROR_400, ERROR_404 } from '../common/swagger/respuestas-error.js'
 import { IdParamDto } from '../common/dto/id-param.dto.js'
 import { PaginacionQueryDto } from '../common/dto/paginacion-query.dto.js'
 
-// Los handlers devuelven el modelo de dominio; ClassSerializerInterceptor (global)
-// lo convierte a RespuestaNotificacionesDto y descarta lo que no tenga @Expose().
 @Controller('notificacion')
 @SerializeOptions({
     type: RespuestaNotificacionesDto,
@@ -32,6 +32,7 @@ export class NotificacionController {
     constructor(private notificacionService: NotificacionService) {}
 
     @Get()
+    @ApiBadRequestResponse(ERROR_400)
     findAll(
         @Query() query: PaginacionQueryDto
     ): Promise<RespuestaNotificacionesDto[]> {
@@ -39,19 +40,23 @@ export class NotificacionController {
     }
 
     @Get(':id')
-    findOne(
-        @Param() params: IdParamDto
-    ): Promise<RespuestaNotificacionesDto> {
+    @ApiBadRequestResponse(ERROR_400)
+    @ApiNotFoundResponse(ERROR_404)
+    findOne(@Param() params: IdParamDto): Promise<RespuestaNotificacionesDto> {
         return this.notificacionService.findOne(params.id)
     }
 
     @Post()
+    @ApiBadRequestResponse(ERROR_400)
+    @ApiNotFoundResponse(ERROR_404)
     @HttpCode(201)
     create(@Body() crearNotificacionDto: CrearNotificacionDto): Promise<void> {
         return this.notificacionService.create(crearNotificacionDto)
     }
 
     @Put(':id')
+    @ApiBadRequestResponse(ERROR_400)
+    @ApiNotFoundResponse(ERROR_404)
     @HttpCode(204)
     replace(
         @Param() params: IdParamDto,
@@ -64,6 +69,8 @@ export class NotificacionController {
     }
 
     @Patch(':id')
+    @ApiBadRequestResponse(ERROR_400)
+    @ApiNotFoundResponse(ERROR_404)
     @HttpCode(204)
     update(
         @Param() params: IdParamDto,
@@ -77,6 +84,8 @@ export class NotificacionController {
     }
 
     @Delete(':id')
+    @ApiBadRequestResponse(ERROR_400)
+    @ApiNotFoundResponse(ERROR_404)
     @HttpCode(204)
     remove(@Param() params: IdParamDto): Promise<void> {
         return this.notificacionService.remove(params.id)
