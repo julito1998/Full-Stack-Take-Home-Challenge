@@ -3,30 +3,44 @@ import {
     Column,
     PrimaryGeneratedColumn,
     ManyToOne,
+    OneToMany,
+    JoinColumn,
     type Relation,
 } from 'typeorm'
 import { UsuarioEntity } from '../../../usuario/infrastructure/typeorm/usuario.entity.js'
-import { CanalNotificacion } from '../../domain/notificacion.model.js'
+import { NotificacionCanalEnvioEntity } from './notificacion-canal-envio.entity.js'
 
 @Entity('notificaciones')
 export class NotificacionEntity {
-    @PrimaryGeneratedColumn()
+    @PrimaryGeneratedColumn({ primaryKeyConstraintName: 'pk_notificaciones' })
     id: number
 
     @Column({ type: 'varchar', length: 100 })
     titulo: string
 
-    @Column({ type: 'varchar', length: 255 })
+    @Column({ type: 'text' })
     contenido: string
 
-    @Column({ type: 'enum', enum: CanalNotificacion })
-    canal: CanalNotificacion
-
     @ManyToOne(() => UsuarioEntity, (usuario) => usuario.notificaciones, {
-        onDelete: 'CASCADE',
+        nullable: false,
+        onDelete: 'RESTRICT',
     })
-    usuario: Relation<UsuarioEntity>
+    @JoinColumn({
+        name: 'creado_por_id_usuario',
+        foreignKeyConstraintName: 'fk_notificaciones_creado_por_id_usuario',
+    })
+    creadoPor: Relation<UsuarioEntity>
 
-    @Column({ name : 'fecha_creacion', type: 'timestamp', default: () => 'CURRENT_TIMESTAMP' })
+    @Column({
+        name: 'fecha_creacion',
+        type: 'timestamp',
+        default: () => 'CURRENT_TIMESTAMP',
+    })
     fechaCreacion: Date
+
+    @OneToMany(
+        () => NotificacionCanalEnvioEntity,
+        (canalEnvio) => canalEnvio.notificacion
+    )
+    canalesEnvio: Relation<NotificacionCanalEnvioEntity[]>
 }
