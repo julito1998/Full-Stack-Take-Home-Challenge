@@ -21,6 +21,11 @@ interface RespuestaPostgres {
 
 /** Record obliga a definir una respuesta para cada código (falla al compilar si no). */
 const RESPUESTA_POR_CODIGO: Record<CodigoPostgres, RespuestaPostgres> = {
+    [CodigoPostgres.RestrictViolation]: {
+        status: HttpStatus.CONFLICT,
+        mensaje:
+            'El recurso no se puede eliminar porque otros recursos dependen de él',
+    },
     [CodigoPostgres.UniqueViolation]: {
         status: HttpStatus.CONFLICT,
         mensaje: 'El recurso ya existe',
@@ -34,10 +39,10 @@ const RESPUESTA_POR_CODIGO: Record<CodigoPostgres, RespuestaPostgres> = {
         mensaje: 'La operación viola una restricción de integridad',
     },
     [CodigoPostgres.QueryCanceled]: {
-        status : HttpStatus.SERVICE_UNAVAILABLE,
+        status: HttpStatus.SERVICE_UNAVAILABLE,
         mensaje: 'La operación tardó demasiado, intentá de nuevo más tarde',
-        loguear : true
-    }
+        loguear: true,
+    },
 }
 
 /**

@@ -2,6 +2,7 @@
 export enum TipoErrorDominio {
     NoEncontrado = 'no-encontrado',
     Duplicado = 'duplicado',
+    EnUso = 'en-uso',
 }
 
 /**

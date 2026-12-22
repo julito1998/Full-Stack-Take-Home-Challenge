@@ -5,6 +5,8 @@ import { QueryFailedError } from 'typeorm'
  * Fuente: https://www.postgresql.org/docs/current/errcodes-appendix.html
  */
 export enum CodigoPostgres {
+    /** Borrar una fila referenciada por una FK con ON DELETE RESTRICT. */
+    RestrictViolation = '23001',
     UniqueViolation = '23505',
     ForeignKeyViolation = '23503',
     CheckViolation = '23514',
