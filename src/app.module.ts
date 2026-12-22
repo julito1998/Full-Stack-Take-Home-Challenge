@@ -13,7 +13,8 @@ import { DataSource } from 'typeorm'
 import { TypeOrmModule } from '@nestjs/typeorm'
 import { NotificacionModule } from './notificacion/notificacion.module.js'
 import { UsuarioModule } from './usuario/usuario.module.js'
-import { erroresDeValidacion } from './common/dto/errores-validacion.js' 
+import { EnvioModule } from './envio/envio.module.js'
+import { erroresDeValidacion } from './common/dto/errores-validacion.js'
 import { databaseConfig } from './database/database.config.js'
 
 @Module({
@@ -30,6 +31,7 @@ import { databaseConfig } from './database/database.config.js'
         }),
         NotificacionModule,
         UsuarioModule,
+        EnvioModule,
     ],
 
     // petición → middleware → interceptor → pipe → controller → servicio → interceptor (después) → respuesta
@@ -40,7 +42,7 @@ import { databaseConfig } from './database/database.config.js'
         { provide: APP_FILTER, useClass: QueryFailedFilter },
         { provide: APP_FILTER, useClass: ErrorDominioFilter },
         {
-            provide: APP_PIPE, //transforma las peticiones 
+            provide: APP_PIPE, //transforma las peticiones
             useValue: new ValidationPipe({
                 whitelist: true,
                 forbidNonWhitelisted: true,
