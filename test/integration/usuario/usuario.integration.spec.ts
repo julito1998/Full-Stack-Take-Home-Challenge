@@ -1,6 +1,6 @@
 import request from 'supertest'
 import { UsuarioEntity } from '../../../src/usuario/infrastructure/typeorm/usuario.entity.js'
-import { RespuestaUsuarioDto } from '../../../src/usuario/dto/respuesta-usuario.dto.js'
+import { RespuestaUsuarioDto } from '../../../src/usuario/infrastructure/http/dto/respuesta-usuario.dto.js'
 import {
     cleanDatabase,
     createTestApp,

@@ -12,16 +12,16 @@ import {
     SerializeOptions,
 } from '@nestjs/common'
 import { ApiBadRequestResponse, ApiNotFoundResponse } from '@nestjs/swagger'
-import { NotificacionService } from './notificacion.service.js'
+import { NotificacionService } from '../../application/notificacion.service.js'
 import { CrearNotificacionDto } from './dto/crear-notificacion.dto.js'
 import {
     ActualizarNotificacionDto,
     ActualizarParcialNotificacionDto,
 } from './dto/actualizar-notificacion.dto.js'
 import { RespuestaNotificacionesDto } from './dto/respuesta-notificaciones.dto.js'
-import { ERROR_400, ERROR_404 } from '../common/swagger/respuestas-error.js'
-import { IdParamDto } from '../common/dto/id-param.dto.js'
-import { PaginacionQueryDto } from '../common/dto/paginacion-query.dto.js'
+import { ERROR_400, ERROR_404 } from '../../../common/swagger/respuestas-error.js'
+import { IdParamDto } from '../../../common/dto/id-param.dto.js'
+import { PaginacionQueryDto } from '../../../common/dto/paginacion-query.dto.js'
 
 @Controller('notificacion')
 @SerializeOptions({

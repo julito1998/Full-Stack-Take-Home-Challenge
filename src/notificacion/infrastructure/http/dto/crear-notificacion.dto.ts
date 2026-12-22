@@ -1,7 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger'
 import { Type } from 'class-transformer'
 import { IsEnum, IsInt, IsString, MaxLength, Min } from 'class-validator'
-import { CanalNotificacion } from '../domain/notificacion.model.js'
+import { CanalNotificacion } from '../../../domain/notificacion.model.js'
 
 export class CrearNotificacionDto {
     @ApiProperty({ maxLength: 100 })

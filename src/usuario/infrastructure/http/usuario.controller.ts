@@ -16,7 +16,7 @@ import {
     ApiConflictResponse,
     ApiNotFoundResponse,
 } from '@nestjs/swagger'
-import { UsuarioService } from './usuario.service.js'
+import { UsuarioService } from '../../application/usuario.service.js'
 import { CrearUsuarioDto } from './dto/crear-usuario.dto.js'
 import {
     ActualizarParcialUsuarioDto,
@@ -27,9 +27,9 @@ import {
     ERROR_400,
     ERROR_404,
     ERROR_409,
-} from '../common/swagger/respuestas-error.js'
-import { IdParamDto } from '../common/dto/id-param.dto.js'
-import { PaginacionQueryDto } from '../common/dto/paginacion-query.dto.js'
+} from '../../../common/swagger/respuestas-error.js'
+import { IdParamDto } from '../../../common/dto/id-param.dto.js'
+import { PaginacionQueryDto } from '../../../common/dto/paginacion-query.dto.js'
 
 @Controller('usuario')
 @SerializeOptions({ type: RespuestaUsuarioDto, excludeExtraneousValues: true })

@@ -1,7 +1,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger'
 import { Expose, Type } from 'class-transformer'
-import { RespuestaUsuarioDto } from '../../usuario/dto/respuesta-usuario.dto.js'
-import { CanalNotificacion } from '../domain/notificacion.model.js'
+import { RespuestaUsuarioDto } from '../../../../usuario/infrastructure/http/dto/respuesta-usuario.dto.js'
+import { CanalNotificacion } from '../../../domain/notificacion.model.js'
 
 export class RespuestaNotificacionesDto {
     @ApiProperty({ type: Number })

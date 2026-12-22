@@ -1,16 +1,19 @@
 import { Injectable } from '@nestjs/common'
-import { Notificacion } from './domain/notificacion.model.js'
+import { Notificacion } from '../domain/notificacion.model.js'
 import {
     CambiosNotificacion,
     NotificacionRepository,
-} from './domain/notificacion.repository.abstract.js'
-import { NotificacionNoEncontradaError } from './domain/errors/notificacion-no-encontrada.error.js'
-import { CrearNotificacionDto } from './dto/crear-notificacion.dto.js'
-import {
-    ActualizarNotificacionDto,
-    ActualizarParcialNotificacionDto,
-} from './dto/actualizar-notificacion.dto.js'
+    NuevaNotificacion,
+} from '../domain/notificacion.repository.abstract.js'
+import { NotificacionNoEncontradaError } from '../domain/errors/notificacion-no-encontrada.error.js'
 
+/** PUT: reemplazo completo de los campos editables. */
+export type DatosReemplazarNotificacion = Required<CambiosNotificacion>
+
+/**
+ * Casos de uso de notificaciones. Solo depende del dominio (modelo, errores
+ * y el puerto NotificacionRepository): no conoce HTTP ni TypeORM.
+ */
 @Injectable()
 export class NotificacionService {
     constructor(
@@ -36,8 +39,8 @@ export class NotificacionService {
         }
     }
 
-    create(crearNotificacionDto: CrearNotificacionDto): Promise<void> {
-        const { titulo, contenido, canal, usuarioId } = crearNotificacionDto
+    create(datos: NuevaNotificacion): Promise<void> {
+        const { titulo, contenido, canal, usuarioId } = datos
         return this.notificacionRepository.create({
             titulo,
             contenido,
@@ -48,9 +51,9 @@ export class NotificacionService {
 
     async replace(
         id: number,
-        actualizarNotificacionDto: ActualizarNotificacionDto
+        datos: DatosReemplazarNotificacion
     ): Promise<void> {
-        const { titulo, contenido, canal } = actualizarNotificacionDto
+        const { titulo, contenido, canal } = datos
         const existia = await this.notificacionRepository.update(id, {
             titulo,
             contenido,
@@ -61,11 +64,8 @@ export class NotificacionService {
         }
     }
 
-    async update(
-        id: number,
-        actualizarParcialNotificacionDto: ActualizarParcialNotificacionDto
-    ): Promise<void> {
-        const { titulo, contenido, canal } = actualizarParcialNotificacionDto
+    async update(id: number, datos: CambiosNotificacion): Promise<void> {
+        const { titulo, contenido, canal } = datos
         const cambios: CambiosNotificacion = {}
         if (titulo !== undefined) cambios.titulo = titulo
         if (contenido !== undefined) cambios.contenido = contenido

@@ -1,13 +1,23 @@
 import { Injectable } from '@nestjs/common'
-import { Usuario } from './domain/usuario.model.js'
-import { CambiosUsuario, NuevoUsuario, UsuarioRepository } from './domain/usuario.repository.abstract.js'
-import { UsuarioNoEncontradoError } from './domain/errors/usuario-no-encontrado.error.js'
-import { CrearUsuarioDto } from './dto/crear-usuario.dto.js'
+import { Usuario } from '../domain/usuario.model.js'
 import {
-    ActualizarParcialUsuarioDto,
-    ActualizarUsuarioDto,
-} from './dto/actualizar-usuario.dto.js'
+    CambiosUsuario,
+    NuevoUsuario,
+    UsuarioRepository,
+} from '../domain/usuario.repository.abstract.js'
+import { UsuarioNoEncontradoError } from '../domain/errors/usuario-no-encontrado.error.js'
 
+/** Datos para crear un usuario. Si no viene isActive, se crea activo. */
+export type DatosCrearUsuario = Omit<NuevoUsuario, 'isActive'> &
+    Partial<Pick<NuevoUsuario, 'isActive'>>
+
+/** PUT: reemplazo completo de los campos editables. */
+export type DatosReemplazarUsuario = Required<CambiosUsuario>
+
+/**
+ * Casos de uso de usuarios. Solo depende del dominio (modelo, errores y el
+ * puerto UsuarioRepository): no conoce HTTP ni TypeORM.
+ */
 @Injectable()
 export class UsuarioService {
     constructor(private readonly usuarioRepository: UsuarioRepository) {}
@@ -31,22 +41,19 @@ export class UsuarioService {
         }
     }
 
-    create(crearUsuarioDto: CrearUsuarioDto): Promise<void> {
-        const { email, password, isActive } = crearUsuarioDto;
+    create(datos: DatosCrearUsuario): Promise<void> {
+        const { email, password, isActive } = datos
         const nuevoUsuario: NuevoUsuario = {
-            email, 
-            password, 
-            isActive : isActive === undefined ? true : isActive
+            email,
+            password,
+            isActive: isActive ?? true,
         }
         return this.usuarioRepository.create(nuevoUsuario)
     }
 
     /** PUT: reemplaza los campos editables (el email no es editable). */
-    async replace(
-        id: number,
-        actualizarUsuarioDto: ActualizarUsuarioDto
-    ): Promise<void> {
-        const { password, isActive } = actualizarUsuarioDto;
+    async replace(id: number, datos: DatosReemplazarUsuario): Promise<void> {
+        const { password, isActive } = datos
         const existia = await this.usuarioRepository.update(id, { password, isActive })
         if (!existia) {
             throw new UsuarioNoEncontradoError()
@@ -54,14 +61,11 @@ export class UsuarioService {
     }
 
     /** PATCH: modifica solo los campos editables que vienen en el body. */
-    async update(
-        id: number,
-        actualizarParcialUsuarioDto: ActualizarParcialUsuarioDto
-    ): Promise<void> {
-        const { password, isActive } = actualizarParcialUsuarioDto
+    async update(id: number, datos: CambiosUsuario): Promise<void> {
+        const { password, isActive } = datos
         const cambios: CambiosUsuario = {}
         if (password !== undefined) cambios.password = password
-        if (isActive !== undefined) cambios.isActive = isActive;
+        if (isActive !== undefined) cambios.isActive = isActive
 
         // Con cambios vacíos el repositorio solo comprueba que exista, así
         // un PATCH con body vacío a un id inexistente también responde 404.
