@@ -12,7 +12,7 @@ export class UsuarioEntity {
     @Column({ type: 'varchar', length: 30 })
     password: string
 
-    @Column({ default: true })
+    @Column({name: "is_active", default: true })
     isActive: boolean
 
     @OneToMany(() => NotificacionEntity, (notificacion) => notificacion.usuario)

@@ -27,6 +27,6 @@ export class NotificacionEntity {
     })
     usuario: Relation<UsuarioEntity>
 
-    @Column({ type: 'timestamp', default: () => 'CURRENT_TIMESTAMP' })
+    @Column({ name : 'fecha_creacion', type: 'timestamp', default: () => 'CURRENT_TIMESTAMP' })
     fechaCreacion: Date
 }
