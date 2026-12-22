@@ -5,6 +5,7 @@ import { UsuarioEntity } from './usuario.entity.js'
 import { Usuario } from '../../domain/usuario.model.js'
 import { toUsuario } from './usuario-entity.mapper.js'
 import { EmailYaRegistradoError } from '../../domain/errors/email-ya-registrado.error.js'
+import { UsuarioConNotificacionesError } from '../../domain/errors/usuario-con-notificaciones.error.js'
 import {
     CodigoPostgres,
     traducirErrorPostgres,
@@ -24,11 +25,11 @@ export class UsuarioTypeOrmRepository implements UsuarioRepository {
 
     async findAll(page: number, limit: number): Promise<Usuario[]> {
         const entities = await this.repository.find({
-            relations : {
-                notificaciones : true
+            relations: {
+                notificaciones: true,
             },
-            select : {
-                notificaciones : true
+            select: {
+                notificaciones: true,
             },
             order: { id: 'ASC' },
             skip: (page - 1) * limit,
@@ -40,11 +41,11 @@ export class UsuarioTypeOrmRepository implements UsuarioRepository {
     async findById(id: number): Promise<Usuario | null> {
         const entity = await this.repository.findOne({
             where: { id },
-            relations: { 
-                notificaciones: true 
+            relations: {
+                notificaciones: true,
             },
-            select : {
-                notificaciones : true
+            select: {
+                notificaciones: true,
             },
         })
         return entity ? toUsuario(entity) : null
@@ -73,7 +74,14 @@ export class UsuarioTypeOrmRepository implements UsuarioRepository {
     }
 
     async delete(id: number): Promise<boolean> {
-        const { affected } = await this.repository.delete(id)
-        return (affected ?? 0) > 0
+        try {
+            const { affected } = await this.repository.delete(id)
+            return (affected ?? 0) > 0
+        } catch (error) {
+            throw traducirErrorPostgres(error, {
+                [CodigoPostgres.RestrictViolation]:
+                    new UsuarioConNotificacionesError(),
+            })
+        }
     }
 }

@@ -13,6 +13,10 @@ export class RespuestaUsuarioDto {
 
     @ApiProperty()
     @Expose()
+    nombre: string
+
+    @ApiProperty()
+    @Expose()
     isActive: boolean
 
     // Solo viene cuando la relación fue cargada (p. ej. en GET /usuario/:id).

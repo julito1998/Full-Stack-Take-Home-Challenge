@@ -42,9 +42,10 @@ export class UsuarioService {
     }
 
     create(datos: DatosCrearUsuario): Promise<void> {
-        const { email, password, isActive } = datos
+        const { email, nombre, password, isActive } = datos
         const nuevoUsuario: NuevoUsuario = {
             email,
+            nombre,
             password,
             isActive: isActive ?? true,
         }
@@ -53,8 +54,12 @@ export class UsuarioService {
 
     /** PUT: reemplaza los campos editables (el email no es editable). */
     async replace(id: number, datos: DatosReemplazarUsuario): Promise<void> {
-        const { password, isActive } = datos
-        const existia = await this.usuarioRepository.update(id, { password, isActive })
+        const { nombre, password, isActive } = datos
+        const existia = await this.usuarioRepository.update(id, {
+            nombre,
+            password,
+            isActive,
+        })
         if (!existia) {
             throw new UsuarioNoEncontradoError()
         }
@@ -62,8 +67,9 @@ export class UsuarioService {
 
     /** PATCH: modifica solo los campos editables que vienen en el body. */
     async update(id: number, datos: CambiosUsuario): Promise<void> {
-        const { password, isActive } = datos
+        const { nombre, password, isActive } = datos
         const cambios: CambiosUsuario = {}
+        if (nombre !== undefined) cambios.nombre = nombre
         if (password !== undefined) cambios.password = password
         if (isActive !== undefined) cambios.isActive = isActive
 

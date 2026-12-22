@@ -31,7 +31,7 @@ import {
 import { IdParamDto } from '../../../common/dto/id-param.dto.js'
 import { PaginacionQueryDto } from '../../../common/dto/paginacion-query.dto.js'
 
-@Controller('usuario')
+@Controller('usuarios')
 @SerializeOptions({ type: RespuestaUsuarioDto, excludeExtraneousValues: true })
 export class UsuarioController {
     constructor(private usuarioService: UsuarioService) {}
@@ -89,6 +89,7 @@ export class UsuarioController {
     @Delete(':id')
     @ApiBadRequestResponse(ERROR_400)
     @ApiNotFoundResponse(ERROR_404)
+    @ApiConflictResponse(ERROR_409)
     @HttpCode(204)
     remove(@Param() params: IdParamDto): Promise<void> {
         return this.usuarioService.remove(params.id)

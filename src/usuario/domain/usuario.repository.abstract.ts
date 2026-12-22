@@ -1,8 +1,13 @@
 import { Usuario } from './usuario.model.js'
 
-export type NuevoUsuario = Pick<Usuario, 'email' | 'password' | 'isActive'>
+export type NuevoUsuario = Pick<
+    Usuario,
+    'email' | 'password' | 'isActive' | 'nombre'
+>
 
-export type CambiosUsuario = { -readonly [K in 'password' | 'isActive']?: Usuario[K] }
+export type CambiosUsuario = {
+    -readonly [K in 'password' | 'isActive' | 'nombre']?: Usuario[K]
+}
 
 /**
  * Contrato de persistencia de usuarios. El service depende de esta clase,

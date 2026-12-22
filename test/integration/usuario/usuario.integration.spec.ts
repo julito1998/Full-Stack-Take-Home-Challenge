@@ -10,7 +10,11 @@ import {
 describe('Usuario (integración)', () => {
     let contextoApp: TestContext
     const http = () => request(contextoApp.app.getHttpServer())
-    const valido = (email: string) => ({ email, password: 'password123' })
+    const valido = (email: string) => ({
+        email,
+        nombre: 'Juan Perez',
+        password: 'password123',
+    })
     const usuarios = () => contextoApp.dataSource.getRepository(UsuarioEntity)
 
     beforeAll(async () => {
@@ -26,10 +30,10 @@ describe('Usuario (integración)', () => {
         await contextoApp.app.close()
     })
 
-    describe('POST /usuario', () => {
+    describe('POST /usuarios', () => {
         it('crea el usuario (201)', async () => {
             await http()
-                .post('/usuario')
+                .post('/usuarios')
                 .send(valido('crear@test.com'))
                 .expect(201)
 
@@ -41,7 +45,7 @@ describe('Usuario (integración)', () => {
 
         it('guarda el email sin espacios y en minúsculas', async () => {
             await http()
-                .post('/usuario')
+                .post('/usuarios')
                 .send(valido('  Juan.Perez@Test.COM '))
                 .expect(201)
 
@@ -53,12 +57,12 @@ describe('Usuario (integración)', () => {
 
         it('responde 409 con un email repetido', async () => {
             await http()
-                .post('/usuario')
+                .post('/usuarios')
                 .send(valido('repetido@test.com'))
                 .expect(201)
 
             const res = await http()
-                .post('/usuario')
+                .post('/usuarios')
                 .send(valido('repetido@test.com'))
                 .expect(409)
             expect(res.body).toEqual({
@@ -76,20 +80,20 @@ describe('Usuario (integración)', () => {
 
         it('responde 409 con el mismo email en otras mayúsculas', async () => {
             await http()
-                .post('/usuario')
+                .post('/usuarios')
                 .send(valido('repetido@test.com'))
                 .expect(201)
 
             await http()
-                .post('/usuario')
+                .post('/usuarios')
                 .send(valido('Repetido@TEST.com'))
                 .expect(409)
         })
 
         it('crea un solo usuario con dos altas simultáneas del mismo email', async () => {
             const respuestas = await Promise.all([
-                http().post('/usuario').send(valido('carrera@test.com')),
-                http().post('/usuario').send(valido('carrera@test.com')),
+                http().post('/usuarios').send(valido('carrera@test.com')),
+                http().post('/usuarios').send(valido('carrera@test.com')),
             ])
 
             expect(respuestas.map((r) => r.status).sort()).toEqual([201, 409])
@@ -101,8 +105,8 @@ describe('Usuario (integración)', () => {
 
         it('responde 400 con message como array y el error por campo', async () => {
             const res = await http()
-                .post('/usuario')
-                .send({ email: 'a@test.com', password: '123' })
+                .post('/usuarios')
+                .send({ email: 'a@test.com', nombre: 'Juan', password: '123' })
                 .expect(400)
 
             expect(res.body).toEqual({
@@ -121,30 +125,56 @@ describe('Usuario (integración)', () => {
         it.each([
             [
                 'email inválido',
-                { email: 'no-es-un-email', password: 'password123' },
+                {
+                    email: 'no-es-un-email',
+                    nombre: 'Juan',
+                    password: 'password123',
+                },
             ],
-            ['email que no es string', { email: 123, password: 'password123' }],
-            ['password muy corta', { email: 'a@test.com', password: '123' }],
+            [
+                'email que no es string',
+                { email: 123, nombre: 'Juan', password: 'password123' },
+            ],
+            [
+                'password muy corta',
+                { email: 'a@test.com', nombre: 'Juan', password: '123' },
+            ],
             [
                 'password muy larga',
-                { email: 'a@test.com', password: 'x'.repeat(31) },
+                {
+                    email: 'a@test.com',
+                    nombre: 'Juan',
+                    password: 'x'.repeat(51),
+                },
             ],
-            ['falta el email', { password: 'password123' }],
+            [
+                'nombre muy largo',
+                {
+                    email: 'a@test.com',
+                    nombre: 'x'.repeat(101),
+                    password: 'password123',
+                },
+            ],
+            [
+                'falta el nombre',
+                { email: 'a@test.com', password: 'password123' },
+            ],
+            ['falta el email', { nombre: 'Juan', password: 'password123' }],
         ])('responde 400 con %s', async (_caso, body) => {
-            await http().post('/usuario').send(body).expect(400)
+            await http().post('/usuarios').send(body).expect(400)
         })
     })
 
-    describe('GET /usuario', () => {
+    describe('GET /usuarios', () => {
         it('lista los usuarios ordenados por id', async () => {
             for (const n of [1, 2, 3]) {
                 await http()
-                    .post('/usuario')
+                    .post('/usuarios')
                     .send(valido(`lista${n}@test.com`))
                     .expect(201)
             }
 
-            const res = await http().get('/usuario').expect(200)
+            const res = await http().get('/usuarios').expect(200)
 
             const emails = (res.body as RespuestaUsuarioDto[]).map(
                 (u) => u.email
@@ -158,29 +188,30 @@ describe('Usuario (integración)', () => {
 
         it('devuelve solo los campos del DTO de respuesta (sin password)', async () => {
             await http()
-                .post('/usuario')
+                .post('/usuarios')
                 .send(valido('dto@test.com'))
                 .expect(201)
 
-            const res = await http().get('/usuario').expect(200)
+            const res = await http().get('/usuarios').expect(200)
 
             expect((res.body as RespuestaUsuarioDto[])[0]).toEqual({
                 id: expect.any(Number) as number,
                 email: 'dto@test.com',
+                nombre: 'Juan Perez',
                 isActive: true,
-                notificaciones : []
+                notificaciones: [],
             })
         })
 
         it('respeta page y limit', async () => {
             for (const n of [1, 2, 3]) {
                 await http()
-                    .post('/usuario')
+                    .post('/usuarios')
                     .send(valido(`pagina${n}@test.com`))
                     .expect(201)
             }
 
-            const res = await http().get('/usuario?page=2&limit=2').expect(200)
+            const res = await http().get('/usuarios?page=2&limit=2').expect(200)
 
             const emails = (res.body as RespuestaUsuarioDto[]).map(
                 (u) => u.email
@@ -194,31 +225,32 @@ describe('Usuario (integración)', () => {
             ['limit mayor al máximo', '?limit=101'],
             ['query desconocido', '?orden=desc'],
         ])('responde 400 con %s', async (_caso, query) => {
-            await http().get(`/usuario${query}`).expect(400)
+            await http().get(`/usuarios${query}`).expect(400)
         })
     })
 
-    describe('GET /usuario/:id', () => {
+    describe('GET /usuarios/:id', () => {
         it('devuelve el usuario', async () => {
             await http()
-                .post('/usuario')
+                .post('/usuarios')
                 .send(valido('detalle@test.com'))
                 .expect(201)
-            const lista = await http().get('/usuario').expect(200)
+            const lista = await http().get('/usuarios').expect(200)
             const { id } = (lista.body as RespuestaUsuarioDto[])[0]
 
-            const res = await http().get(`/usuario/${id}`).expect(200)
+            const res = await http().get(`/usuarios/${id}`).expect(200)
 
             expect(res.body).toEqual({
                 id,
                 email: 'detalle@test.com',
+                nombre: 'Juan Perez',
                 isActive: true,
                 notificaciones: [],
             })
         })
 
         it('responde 404 si no existe', async () => {
-            const res = await http().get('/usuario/999999').expect(404)
+            const res = await http().get('/usuarios/999999').expect(404)
             expect(res.body).toEqual({
                 message: ['Usuario no encontrado'],
                 error: 'Not Found',
@@ -230,70 +262,83 @@ describe('Usuario (integración)', () => {
         it.each(['abc', '0', '-1', '1.5'])(
             'responde 400 con id "%s"',
             async (id) => {
-                await http().get(`/usuario/${id}`).expect(400)
+                await http().get(`/usuarios/${id}`).expect(400)
             }
         )
     })
 
-    describe('PUT /usuario/:id', () => {
-        it('reemplaza el password (204) y deja el email igual', async () => {
+    describe('PUT /usuarios/:id', () => {
+        it('reemplaza nombre y password (204) y deja el email igual', async () => {
             await http()
-                .post('/usuario')
+                .post('/usuarios')
                 .send(valido('igual@test.com'))
                 .expect(201)
-            const lista = await http().get('/usuario').expect(200)
+            const lista = await http().get('/usuarios').expect(200)
             const { id } = (lista.body as RespuestaUsuarioDto[])[0]
 
             await http()
-                .put(`/usuario/${id}`)
-                .send({ password: 'otraPassword1' })
+                .put(`/usuarios/${id}`)
+                .send({ nombre: 'Nombre nuevo', password: 'otraPassword1' })
                 .expect(204)
 
-            const res = await http().get(`/usuario/${id}`).expect(200)
+            const res = await http().get(`/usuarios/${id}`).expect(200)
             expect((res.body as RespuestaUsuarioDto).email).toBe(
-                'igual@test.com',
+                'igual@test.com'
             )
             const guardado = await usuarios().findOneByOrFail({ id })
+            expect(guardado.nombre).toBe('Nombre nuevo')
             expect(guardado.password).not.toBe('password123')
         })
 
         it('responde 404 si el usuario no existe', async () => {
             await http()
-                .put('/usuario/999999')
-                .send({ password: 'password123' })
+                .put('/usuarios/999999')
+                .send({ nombre: 'Juan', password: 'password123' })
                 .expect(404)
         })
 
         it.each([
             [
                 'email (no se puede modificar)',
-                { email: 'otro@test.com', password: 'password123' },
+                {
+                    email: 'otro@test.com',
+                    nombre: 'Juan',
+                    password: 'password123',
+                },
             ],
-            ['password muy corta', { password: '123' }],
-            ['password muy larga', { password: 'x'.repeat(31) }],
-            ['falta el password', {}],
+            ['password muy corta', { nombre: 'Juan', password: '123' }],
+            [
+                'password muy larga',
+                { nombre: 'Juan', password: 'x'.repeat(51) },
+            ],
+            ['falta el password', { nombre: 'Juan' }],
+            ['falta el nombre', { password: 'password123' }],
         ])('responde 400 con %s', async (_caso, body) => {
             await http()
-                .post('/usuario')
+                .post('/usuarios')
                 .send(valido('put@test.com'))
                 .expect(201)
-            const lista = await http().get('/usuario').expect(200)
+            const lista = await http().get('/usuarios').expect(200)
             const { id } = (lista.body as RespuestaUsuarioDto[])[0]
 
-            await http().put(`/usuario/${id}`).send(body).expect(400)
+            await http().put(`/usuarios/${id}`).send(body).expect(400)
         })
 
         it('no modifica nada si se intenta enviar el email y responde 400', async () => {
             await http()
-                .post('/usuario')
+                .post('/usuarios')
                 .send(valido('fijo@test.com'))
                 .expect(201)
-            const lista = await http().get('/usuario').expect(200)
+            const lista = await http().get('/usuarios').expect(200)
             const { id } = (lista.body as RespuestaUsuarioDto[])[0]
 
             await http()
-                .put(`/usuario/${id}`)
-                .send({ email: 'otro@test.com', password: 'otraPassword1' })
+                .put(`/usuarios/${id}`)
+                .send({
+                    email: 'otro@test.com',
+                    nombre: 'Juan',
+                    password: 'otraPassword1',
+                })
                 .expect(400)
 
             const guardado = await usuarios().findOneByOrFail({ id })
@@ -303,27 +348,27 @@ describe('Usuario (integración)', () => {
 
         it('responde 400 con un id inválido', async () => {
             await http()
-                .put('/usuario/abc')
-                .send({ password: 'password123' })
+                .put('/usuarios/abc')
+                .send({ nombre: 'Juan', password: 'password123' })
                 .expect(400)
         })
     })
 
-    describe('PATCH /usuario/:id', () => {
+    describe('PATCH /usuarios/:id', () => {
         it('actualiza el password (204) y deja el email igual', async () => {
             await http()
-                .post('/usuario')
+                .post('/usuarios')
                 .send(valido('igual@test.com'))
                 .expect(201)
-            const lista = await http().get('/usuario').expect(200)
+            const lista = await http().get('/usuarios').expect(200)
             const { id } = (lista.body as RespuestaUsuarioDto[])[0]
 
             await http()
-                .patch(`/usuario/${id}`)
+                .patch(`/usuarios/${id}`)
                 .send({ password: 'otraPassword1' })
                 .expect(204)
 
-            const res = await http().get(`/usuario/${id}`).expect(200)
+            const res = await http().get(`/usuarios/${id}`).expect(200)
             expect((res.body as RespuestaUsuarioDto).email).toBe(
                 'igual@test.com'
             )
@@ -333,14 +378,14 @@ describe('Usuario (integración)', () => {
 
         it('con un body vacío no cambia nada (204)', async () => {
             await http()
-                .post('/usuario')
+                .post('/usuarios')
                 .send(valido('vacio@test.com'))
                 .expect(201)
-            const lista = await http().get('/usuario').expect(200)
+            const lista = await http().get('/usuarios').expect(200)
             const { id } = (lista.body as RespuestaUsuarioDto[])[0]
             const antes = await usuarios().findOneByOrFail({ id })
 
-            await http().patch(`/usuario/${id}`).send({}).expect(204)
+            await http().patch(`/usuarios/${id}`).send({}).expect(204)
 
             const despues = await usuarios().findOneByOrFail({ id })
             expect(despues).toEqual(antes)
@@ -348,58 +393,58 @@ describe('Usuario (integración)', () => {
 
         it('responde 404 si el usuario no existe', async () => {
             await http()
-                .patch('/usuario/999999')
+                .patch('/usuarios/999999')
                 .send({ password: 'password123' })
                 .expect(404)
         })
 
         it('responde 404 con un body vacío si el usuario no existe', async () => {
-            await http().patch('/usuario/999999').send({}).expect(404)
+            await http().patch('/usuarios/999999').send({}).expect(404)
         })
 
         it.each([
             ['email (no se puede modificar)', { email: 'otro@test.com' }],
             ['password muy corta', { password: '123' }],
-            ['password muy larga', { password: 'x'.repeat(31) }],
+            ['password muy larga', { password: 'x'.repeat(51) }],
         ])('responde 400 con %s', async (_caso, body) => {
             await http()
-                .post('/usuario')
+                .post('/usuarios')
                 .send(valido('patch@test.com'))
                 .expect(201)
-            const lista = await http().get('/usuario').expect(200)
+            const lista = await http().get('/usuarios').expect(200)
             const { id } = (lista.body as RespuestaUsuarioDto[])[0]
 
-            await http().patch(`/usuario/${id}`).send(body).expect(400)
+            await http().patch(`/usuarios/${id}`).send(body).expect(400)
         })
 
         it('responde 400 con un id inválido', async () => {
             await http()
-                .patch('/usuario/abc')
+                .patch('/usuarios/abc')
                 .send({ password: 'password123' })
                 .expect(400)
         })
     })
 
-    describe('DELETE /usuario/:id', () => {
+    describe('DELETE /usuarios/:id', () => {
         it('borra el usuario (204)', async () => {
             await http()
-                .post('/usuario')
+                .post('/usuarios')
                 .send(valido('borrar@test.com'))
                 .expect(201)
-            const lista = await http().get('/usuario').expect(200)
+            const lista = await http().get('/usuarios').expect(200)
             const { id } = (lista.body as RespuestaUsuarioDto[])[0]
 
-            await http().delete(`/usuario/${id}`).expect(204)
+            await http().delete(`/usuarios/${id}`).expect(204)
 
-            await http().get(`/usuario/${id}`).expect(404)
+            await http().get(`/usuarios/${id}`).expect(404)
         })
 
         it('responde 404 si el usuario no existe', async () => {
-            await http().delete('/usuario/999999').expect(404)
+            await http().delete('/usuarios/999999').expect(404)
         })
 
         it('responde 400 con un id inválido', async () => {
-            await http().delete('/usuario/abc').expect(400)
+            await http().delete('/usuarios/abc').expect(400)
         })
     })
 })
