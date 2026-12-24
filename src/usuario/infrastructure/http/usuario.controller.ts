@@ -27,9 +27,9 @@ import {
     ERROR_400,
     ERROR_404,
     ERROR_409,
-} from '../../../common/swagger/respuestas-error.js'
-import { IdParamDto } from '../../../common/dto/id-param.dto.js'
-import { PaginacionQueryDto } from '../../../common/dto/paginacion-query.dto.js'
+} from '../../../common/infrastructure/swagger/respuestas-error.js'
+import { IdParamDto } from '../../../common/infrastructure/dto/id-param.dto.js'
+import { PaginacionQueryDto } from '../../../common/infrastructure/dto/paginacion-query.dto.js'
 
 @Controller('usuarios')
 @SerializeOptions({ type: RespuestaUsuarioDto, excludeExtraneousValues: true })

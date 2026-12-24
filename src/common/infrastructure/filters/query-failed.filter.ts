@@ -10,7 +10,7 @@ import { QueryFailedError } from 'typeorm'
 import {
     CodigoPostgres,
     getCodigoPostgres,
-} from '../../database/postgres-errors.js'
+} from '../database/postgres-errors.js'
 import { FormatoErrorFilter } from './formato-error.filter.js'
 
 interface RespuestaPostgres {

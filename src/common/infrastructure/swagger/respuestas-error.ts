@@ -17,3 +17,9 @@ export const ERROR_409: ApiResponseOptions = {
     type: RespuestaErrorDto,
     description: 'Conflicto con un recurso existente',
 }
+
+export const ERROR_502: ApiResponseOptions = {
+    type: RespuestaErrorDto,
+    description:
+        'Falló un servicio externo (por ejemplo, la entrega del envío)',
+}

@@ -3,6 +3,8 @@ export enum TipoErrorDominio {
     NoEncontrado = 'no-encontrado',
     Duplicado = 'duplicado',
     EnUso = 'en-uso',
+    FallaExterna = 'falla-externa',
+    Invalido = 'invalido',
 }
 
 /**

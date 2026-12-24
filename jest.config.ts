@@ -36,7 +36,7 @@ export default defineConfig({
     setupFilesAfterEnv: ['<rootDir>/setup-jest.ts'],
     // Corre una sola vez antes de todos los tests: aplica las migraciones.
     globalSetup: '<rootDir>/test/setup/global-setup.ts',
-    collectCoverageFrom: ['src/**/*.ts', '!src/migrations/**', '!src/main.ts'],
+    collectCoverageFrom: ['src/**/*.ts', '!src/common/infrastructure/database/migrations/**', '!src/main.ts'],
     coverageDirectory: 'test/coverage',
     coveragePathIgnorePatterns: [
         '<rootDir>/dist/',

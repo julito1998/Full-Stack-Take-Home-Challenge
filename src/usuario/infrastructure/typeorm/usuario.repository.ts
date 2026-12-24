@@ -9,7 +9,7 @@ import { UsuarioConNotificacionesError } from '../../domain/errors/usuario-con-n
 import {
     CodigoPostgres,
     traducirErrorPostgres,
-} from '../../../database/postgres-errors.js'
+} from '../../../common/infrastructure/database/postgres-errors.js'
 import {
     CambiosUsuario,
     NuevoUsuario,
@@ -53,6 +53,13 @@ export class UsuarioTypeOrmRepository implements UsuarioRepository {
 
     exists(id: number): Promise<boolean> {
         return this.repository.existsBy({ id })
+    }
+
+    existsActivoByEmail(email: string): Promise<boolean> {
+        return this.repository.existsBy({
+            email: email.trim().toLowerCase(),
+            isActive: true,
+        })
     }
 
     async create(datos: NuevoUsuario): Promise<void> {

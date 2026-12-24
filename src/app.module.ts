@@ -5,17 +5,17 @@ import {
 } from '@nestjs/common'
 import { config } from './config.js'
 import { APP_FILTER, APP_INTERCEPTOR, APP_PIPE } from '@nestjs/core'
-import { ErrorInesperadoFilter } from './common/filters/error-inesperado.filter.js'
-import { FormatoErrorFilter } from './common/filters/formato-error.filter.js'
-import { QueryFailedFilter } from './common/filters/query-failed.filter.js'
-import { ErrorDominioFilter } from './common/filters/error-dominio.filter.js'
+import { ErrorInesperadoFilter } from './common/infrastructure/filters/error-inesperado.filter.js'
+import { FormatoErrorFilter } from './common/infrastructure/filters/formato-error.filter.js'
+import { QueryFailedFilter } from './common/infrastructure/filters/query-failed.filter.js'
+import { ErrorDominioFilter } from './common/infrastructure/filters/error-dominio.filter.js'
 import { DataSource } from 'typeorm'
 import { TypeOrmModule } from '@nestjs/typeorm'
 import { NotificacionModule } from './notificacion/notificacion.module.js'
 import { UsuarioModule } from './usuario/usuario.module.js'
 import { EnvioModule } from './envio/envio.module.js'
-import { erroresDeValidacion } from './common/dto/errores-validacion.js'
-import { databaseConfig } from './database/database.config.js'
+import { erroresDeValidacion } from './common/infrastructure/dto/errores-validacion.js'
+import { databaseConfig } from './common/infrastructure/database/database.config.js'
 
 @Module({
     imports: [

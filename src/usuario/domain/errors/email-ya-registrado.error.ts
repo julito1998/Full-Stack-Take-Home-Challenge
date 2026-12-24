@@ -1,4 +1,4 @@
-import { RecursoDuplicadoError } from '../../../common/errors/recurso-duplicado.error.js'
+import { RecursoDuplicadoError } from '../../../common/domain/errors/recurso-duplicado.error.js'
 
 export class EmailYaRegistradoError extends RecursoDuplicadoError {
     constructor() {
