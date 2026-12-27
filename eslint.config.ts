@@ -131,6 +131,8 @@ export default defineConfig([
                     default: 'disallow',
                     // Un import a un archivo de src/ que no está clasificado también es error
                     checkUnknownLocals: true,
+                    // Evalúa también los paquetes de npm, no solo los archivos de src/
+                    checkAllOrigins: true,
                     message:
                         'Import no permitido: la capa de {{from.element.types}} ({{from.element.captured.feature}}) ' +
                         'no puede depender de ' +
@@ -162,6 +164,25 @@ export default defineConfig([
                                 ],
                             },
                         },
+                        {
+                            // Paquetes de npm y módulos de Node: permitidos en general...
+                            allow: {
+                                to: {
+                                    module: { origin: ['external', 'core'] },
+                                },
+                            },
+                        },
+                        {
+                            // el dominio, que no depende de librerías
+                            from: { element: { type: 'dominio' } },
+                            disallow: {
+                                to: { module: { origin: 'external' } },
+                            },
+                            message:
+                                'Import no permitido: el dominio ({{from.element.captured.feature}}) no puede depender ' +
+                                'de la librería externa "{{dependency.source}}". ' +
+                                'Usá código propio del dominio o definí un puerto que implemente infraestructura.',
+                        },
                     ],
                 },
             ],
@@ -173,5 +194,4 @@ export default defineConfig([
         extends: [jestPlugin.configs['flat/recommended']],
     },
     tseslint.configs.recommended,
-    //eslintConfigPrettier
 ])
