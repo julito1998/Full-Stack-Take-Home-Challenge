@@ -1,9 +1,11 @@
 import { CanalEnvio } from '../enums/canal-envio.enum.js'
 import { EstadoEnvio } from '../enums/estado-envio.enum.js'
 import { EnvioInterface } from './envio.interface.js'
-import { EnvioRepository } from '../puertos/envio.repository.abstract.js'
+import {
+    EnvioARegistrar,
+    EnvioRepository,
+} from '../puertos/envio.repository.abstract.js'
 import { EnvioNoEntregadoError } from '../errors/envio-no-entregado.error.js'
-// import { DatosEnvioInvalidosError } from '../errors/datos-envio-invalidos.error.js'
 
 /** Datos con los que se arma una estrategia de envío. */
 export interface DatosEstrategiaEnvio {
@@ -21,8 +23,8 @@ export interface DatosEstrategiaEnvio {
 
 /**
  * Base de las estrategias de envío. `ejecutarStrategyEnvio` es el flujo común
- * (validar, registrar, enviar); cada canal define sus reglas (`validarCanal`)
- * y cómo entrega t enviarCanal`).
+ * (validar, registrar, enviar); cada canal define sus reglas (`validarCanal`),
+ * sus datos propios (`datosCanal`) y cómo entrega (`enviarCanal`).
  */
 export abstract class EnvioBase implements EnvioInterface {
     readonly remitente: string
@@ -38,7 +40,7 @@ export abstract class EnvioBase implements EnvioInterface {
 
     constructor(
         datos: DatosEstrategiaEnvio,
-        protected readonly envioRepository: EnvioRepository
+        private readonly envioRepository: EnvioRepository
     ) {
         this.idNotificacion = datos.idNotificacion
         this.remitente = datos.remitente
@@ -59,7 +61,15 @@ export abstract class EnvioBase implements EnvioInterface {
     }
 
     async registrar(): Promise<void> {
-        this.idEnvio =  await this.registrarCanal()
+        this.idEnvio = await this.envioRepository.registrar({
+            idNotificacion: this.idNotificacion,
+            canal: this.canal,
+            remitente: this.remitente,
+            destinatario: this.destinatario,
+            mensaje: this.mensaje,
+            estado: EstadoEnvio.REGISTRADO,
+            ...this.datosCanal(),
+        })
         this.estado = EstadoEnvio.REGISTRADO
     }
 
@@ -79,12 +89,11 @@ export abstract class EnvioBase implements EnvioInterface {
     /** Reglas propias del canal. Lanza un error de dominio si el envío no es válido. */
     protected abstract validarCanal(): Promise<void>
 
-    protected abstract registrarCanal(): Promise<number>
+    /** Datos propios del canal que se guardan con el envío. Por defecto, ninguno. */
+    protected datosCanal(): Partial<Pick<EnvioARegistrar, 'numero' | 'fecha'>> {
+        return {}
+    }
 
     /** Entrega el mensaje por el canal. Lanza si el proveedor falla. */
     protected abstract enviarCanal(): Promise<void>
-
-    protected setIdEnvio(idEnvio: number) {
-        this.idEnvio = idEnvio
-    }
 }

@@ -4,7 +4,6 @@ import { ServicioSms } from '../puertos/servicio-sms.abstract.js'
 import { EnvioBase, DatosEstrategiaEnvio } from './envio-base.js'
 import { DatosEnvioInvalidosError } from '../errors/datos-envio-invalidos.error.js'
 import { esNumeroTelefonoValido } from '../../../common/domain/validaciones/es-numero-telefono-valido.js'
-import { EstadoEnvio } from '../enums/estado-envio.enum.js'
 
 export class EnvioSms extends EnvioBase {
     protected readonly canal = CanalEnvio.SMS
@@ -47,17 +46,8 @@ export class EnvioSms extends EnvioBase {
         return Promise.resolve()
     }
 
-    protected registrarCanal(): Promise<number> {
-        return this.envioRepository.registrar({
-            idNotificacion: this.idNotificacion,
-            canal: this.canal,
-            remitente: this.remitente,
-            destinatario: this.destinatario,
-            mensaje: this.mensaje,
-            estado: EstadoEnvio.REGISTRADO,
-            fecha: this.fecha!,
-            numero: this.numero!,
-        })
+    protected datosCanal() {
+        return { numero: this.numero, fecha: this.fecha }
     }
 
     protected enviarCanal(): Promise<void> {
