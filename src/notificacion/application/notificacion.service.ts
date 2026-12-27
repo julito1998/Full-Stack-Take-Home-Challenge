@@ -1,18 +1,15 @@
 import { Injectable } from '@nestjs/common'
 import { CanalEnvio } from '../../envio/domain/enums/canal-envio.enum.js'
 import { EstrategiaEnvioFactory } from '../../envio/application/estrategia-envio.factory.js'
-import {
-    Notificacion,
-    NotificacionEnvio,
-} from '../domain/models/notificacion.model.js'
+import { Envio } from '../../envio/domain/models/envio.model.js'
+import { EnvioRepository } from '../../envio/domain/puertos/envio.repository.abstract.js'
+import { Notificacion } from '../domain/models/notificacion.model.js'
 import {
     CambiosNotificacion,
     NotificacionRepository,
     NuevaNotificacion,
 } from '../domain/puertos/notificacion.repository.abstract.js'
 import { NotificacionNoEncontradaError } from '../domain/errors/notificacion-no-encontrada.error.js'
-import { AsociacionEnvioNoEncontradaError } from '../domain/errors/asociacion-envio-no-encontrada.error.js'
-
 
 /** Datos que informa quien pide el envío: el resto se deriva de la notificación. */
 export interface NuevoEnvioNotificacion {
@@ -27,12 +24,13 @@ export type DatosReemplazarNotificacion = Required<CambiosNotificacion>
 
 /**
  * Casos de uso de notificaciones. Solo depende del dominio (modelo, errores
- * y el puerto NotificacionRepository): no conoce HTTP ni TypeORM.
+ * y los puertos de repositorio): no conoce HTTP ni TypeORM.
  */
 @Injectable()
 export class NotificacionService {
     constructor(
         private readonly notificacionRepository: NotificacionRepository,
+        private readonly envioRepository: EnvioRepository,
         private readonly estrategiaEnvioFactory: EstrategiaEnvioFactory
     ) {}
 
@@ -90,9 +88,9 @@ export class NotificacionService {
         }
     }
 
-    async findEnvios(id: number): Promise<NotificacionEnvio[]> {
+    async findEnvios(id: number): Promise<Envio[]> {
         await this.asegurarQueExiste(id)
-        return this.notificacionRepository.findEnvios(id)
+        return this.envioRepository.findByNotificacion(id)
     }
 
     /**
@@ -118,16 +116,6 @@ export class NotificacionService {
         })
         notificacion.setStrategyEnvio(estrategia)
         await notificacion.ejecutarStrategyEnvio()
-    }
-
-    async desasociarEnvio(id: number, idAsociacion: number): Promise<void> {
-        const existia = await this.notificacionRepository.desasociarEnvio(
-            id,
-            idAsociacion
-        )
-        if (!existia) {
-            throw new AsociacionEnvioNoEncontradaError()
-        }
     }
 
     private async asegurarQueExiste(id: number): Promise<void> {

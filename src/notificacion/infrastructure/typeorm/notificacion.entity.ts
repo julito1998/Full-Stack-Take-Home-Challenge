@@ -8,7 +8,7 @@ import {
     type Relation,
 } from 'typeorm'
 import { UsuarioEntity } from '../../../usuario/infrastructure/typeorm/usuario.entity.js'
-import { NotificacionCanalEnvioEntity } from './notificacion-canal-envio.entity.js'
+import { EnvioEntity } from '../../../envio/infrastructure/typeorm/envio.entity.js'
 
 @Entity('notificaciones')
 export class NotificacionEntity {
@@ -38,9 +38,6 @@ export class NotificacionEntity {
     })
     fechaCreacion: Date
 
-    @OneToMany(
-        () => NotificacionCanalEnvioEntity,
-        (canalEnvio) => canalEnvio.notificacion
-    )
-    canalesEnvio: Relation<NotificacionCanalEnvioEntity[]>
+    @OneToMany(() => EnvioEntity, (envio) => envio.notificacion)
+    envios: Relation<EnvioEntity[]>
 }

@@ -1,7 +1,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger'
 import { Expose, Type } from 'class-transformer'
 import { RespuestaCreadorNotificacionDto } from './respuesta-creador-notificacion.dto.js'
-import { RespuestaNotificacionEnvioDto } from './respuesta-notificacion-envio.dto.js'
+import { RespuestaEnvioDto } from '../../../../envio/infrastructure/http/dto/respuesta-envio.dto.js'
 
 export class RespuestaNotificacionesDto {
     @ApiProperty({ type: Number })
@@ -26,8 +26,8 @@ export class RespuestaNotificacionesDto {
     creadoPor?: RespuestaCreadorNotificacionDto
 
     // Solo viene cuando la relación fue cargada (GET /notificaciones y /notificaciones/:id).
-    @ApiPropertyOptional({ type: () => [RespuestaNotificacionEnvioDto] })
+    @ApiPropertyOptional({ type: () => [RespuestaEnvioDto] })
     @Expose()
-    @Type(() => RespuestaNotificacionEnvioDto)
-    envios?: RespuestaNotificacionEnvioDto[]
+    @Type(() => RespuestaEnvioDto)
+    envios?: RespuestaEnvioDto[]
 }

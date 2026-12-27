@@ -1,13 +1,5 @@
-import { CanalEnvio } from '../../../envio/domain/enums/canal-envio.enum.js'
-import { Envio } from '../../../envio/domain/models/envio.model.js' 
+import { Envio } from '../../../envio/domain/models/envio.model.js'
 import { EnvioInterface } from '../../../envio/domain/estrategias/envio.interface.js'
-/** Un envío asociado a una notificación, con el canal por el que se envía. */
-export interface NotificacionEnvio {
-    readonly id: number
-    readonly canal: CanalEnvio
-    readonly envio: Envio
-}
-
 /** Datos públicos del usuario que creó la notificación (sin password). */
 export interface CreadorNotificacion {
     readonly id: number
@@ -22,7 +14,7 @@ export interface DatosNotificacion {
     readonly contenido: string
     readonly fechaCreacion: Date
     readonly creadoPor?: CreadorNotificacion
-    readonly envios?: NotificacionEnvio[]
+    readonly envios?: Envio[]
 }
 
 /**
@@ -36,7 +28,7 @@ export class Notificacion implements DatosNotificacion {
     readonly contenido: string
     readonly fechaCreacion: Date
     readonly creadoPor?: CreadorNotificacion
-    readonly envios?: NotificacionEnvio[]
+    readonly envios?: Envio[]
     private estrategiaEnvio?: EnvioInterface
 
     constructor(datos: DatosNotificacion) {

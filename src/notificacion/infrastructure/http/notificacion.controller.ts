@@ -14,7 +14,6 @@ import {
 import {
     ApiBadGatewayResponse,
     ApiBadRequestResponse,
-    ApiConflictResponse,
     ApiNotFoundResponse,
 } from '@nestjs/swagger'
 import { NotificacionService } from '../../application/notificacion.service.js'
@@ -24,13 +23,11 @@ import {
     ActualizarParcialNotificacionDto,
 } from './dto/actualizar-notificacion.dto.js'
 import { RespuestaNotificacionesDto } from './dto/respuesta-notificaciones.dto.js'
-import { RespuestaNotificacionEnvioDto } from './dto/respuesta-notificacion-envio.dto.js'
+import { RespuestaEnvioDto } from '../../../envio/infrastructure/http/dto/respuesta-envio.dto.js'
 import { CrearEnvioNotificacionDto } from './dto/crear-envio-notificacion.dto.js'
-import { AsociacionEnvioParamDto } from './dto/asociacion-envio-param.dto.js'
 import {
     ERROR_400,
     ERROR_404,
-    ERROR_409,
     ERROR_502,
 } from '../../../common/infrastructure/swagger/respuestas-error.js'
 import { IdParamDto } from '../../../common/infrastructure/dto/id-param.dto.js'
@@ -99,7 +96,6 @@ export class NotificacionController {
     @Delete(':id')
     @ApiBadRequestResponse(ERROR_400)
     @ApiNotFoundResponse(ERROR_404)
-    @ApiConflictResponse(ERROR_409)
     @HttpCode(204)
     remove(@Param() params: IdParamDto): Promise<void> {
         return this.notificacionService.remove(params.id)
@@ -107,14 +103,12 @@ export class NotificacionController {
 
     @Get(':id/envios')
     @SerializeOptions({
-        type: RespuestaNotificacionEnvioDto,
+        type: RespuestaEnvioDto,
         excludeExtraneousValues: true,
     })
     @ApiBadRequestResponse(ERROR_400)
     @ApiNotFoundResponse(ERROR_404)
-    findEnvios(
-        @Param() params: IdParamDto
-    ): Promise<RespuestaNotificacionEnvioDto[]> {
+    findEnvios(@Param() params: IdParamDto): Promise<RespuestaEnvioDto[]> {
         return this.notificacionService.findEnvios(params.id)
     }
 
@@ -131,17 +125,6 @@ export class NotificacionController {
         return this.notificacionService.crearEnvio(
             params.id,
             crearEnvioNotificacionDto
-        )
-    }
-
-    @Delete(':id/envios/:idAsociacion')
-    @ApiBadRequestResponse(ERROR_400)
-    @ApiNotFoundResponse(ERROR_404)
-    @HttpCode(204)
-    desasociarEnvio(@Param() params: AsociacionEnvioParamDto): Promise<void> {
-        return this.notificacionService.desasociarEnvio(
-            params.id,
-            params.idAsociacion
         )
     }
 }
