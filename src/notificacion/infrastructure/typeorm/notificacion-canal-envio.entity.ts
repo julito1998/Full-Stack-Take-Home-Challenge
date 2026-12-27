@@ -9,7 +9,7 @@ import {
 } from 'typeorm'
 import { NotificacionEntity } from './notificacion.entity.js'
 import { EnvioEntity } from '../../../envio/infrastructure/typeorm/envio.entity.js'
-import { CanalEnvio } from '../../../envio/domain/canal-envio.enum.js'
+import { CanalEnvio } from '../../../envio/domain/enums/canal-envio.enum.js'
 
 /** Tabla intermedia N a N entre notificaciones y envíos, con el canal por el que se envía. */
 @Entity('notificaciones_canal_envio')

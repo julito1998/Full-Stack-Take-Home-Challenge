@@ -1,10 +1,10 @@
 import { Injectable } from '@nestjs/common'
-import { Envio } from '../domain/envio.model.js'
+import { Envio } from '../domain/models/envio.model.js'
 import {
     CambiosEnvio,
     EnvioRepository,
     NuevoEnvio,
-} from '../domain/envio.repository.abstract.js'
+} from '../domain/puertos/envio.repository.abstract.js'
 import { EnvioNoEncontradoError } from '../domain/errors/envio-no-encontrado.error.js'
 
 /** PUT: reemplazo completo. `numero` y `fecha` son opcionales: si no vienen quedan en null. */

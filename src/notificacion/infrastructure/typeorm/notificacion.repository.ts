@@ -6,7 +6,7 @@ import { NotificacionCanalEnvioEntity } from './notificacion-canal-envio.entity.
 import {
     Notificacion,
     NotificacionEnvio,
-} from '../../domain/notificacion.model.js'
+} from '../../domain/models/notificacion.model.js'
 import {
     toNotificacion,
     toNotificacionEnvio,
@@ -14,17 +14,14 @@ import {
 import {
     CambiosNotificacion,
     NotificacionRepository,
-    NuevaAsociacionEnvio,
     NuevaNotificacion,
-} from '../../domain/notificacion.repository.abstract.js'
+} from '../../domain/puertos/notificacion.repository.abstract.js'
 import { UsuarioNoEncontradoError } from '../../../usuario/domain/errors/usuario-no-encontrado.error.js'
-import { EnvioNoEncontradoError } from '../../../envio/domain/errors/envio-no-encontrado.error.js'
 import { NotificacionConEnviosError } from '../../domain/errors/notificacion-con-envios.error.js'
-import { AsociacionEnvioDuplicadaError } from '../../domain/errors/asociacion-envio-duplicada.error.js'
 import {
     CodigoPostgres,
     traducirErrorPostgres,
-} from '../../../database/postgres-errors.js'
+} from '../../../common/infrastructure/database/postgres-errors.js'
 
 @Injectable()
 export class NotificacionTypeOrmRepository implements NotificacionRepository {
@@ -117,24 +114,6 @@ export class NotificacionTypeOrmRepository implements NotificacionRepository {
             order: { id: 'ASC' },
         })
         return entities.map(toNotificacionEnvio)
-    }
-
-    async asociarEnvio(id: number, datos: NuevaAsociacionEnvio): Promise<void> {
-        const { idEnvio, canal } = datos
-        try {
-            await this.canalEnvioRepository.insert({
-                canal,
-                notificacion: { id },
-                envio: { id: idEnvio },
-            })
-        } catch (error) {
-            throw traducirErrorPostgres(error, {
-                [CodigoPostgres.ForeignKeyViolation]:
-                    new EnvioNoEncontradoError('idEnvio'),
-                [CodigoPostgres.UniqueViolation]:
-                    new AsociacionEnvioDuplicadaError(),
-            })
-        }
     }
 
     async desasociarEnvio(id: number, idAsociacion: number): Promise<boolean> {

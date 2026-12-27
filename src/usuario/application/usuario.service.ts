@@ -1,10 +1,10 @@
 import { Injectable } from '@nestjs/common'
-import { Usuario } from '../domain/usuario.model.js'
+import { Usuario } from '../domain/models/usuario.model.js'
 import {
     CambiosUsuario,
     NuevoUsuario,
     UsuarioRepository,
-} from '../domain/usuario.repository.abstract.js'
+} from '../domain/puertos/usuario.repository.abstract.js'
 import { UsuarioNoEncontradoError } from '../domain/errors/usuario-no-encontrado.error.js'
 
 /** Datos para crear un usuario. Si no viene isActive, se crea activo. */

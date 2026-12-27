@@ -1,5 +1,5 @@
 import { EnvioEntity } from './envio.entity.js'
-import { Envio } from '../../domain/envio.model.js'
+import { Envio } from '../../domain/models/envio.model.js'
 
 export function toEnvio(entity: EnvioEntity): Envio {
     return new Envio({

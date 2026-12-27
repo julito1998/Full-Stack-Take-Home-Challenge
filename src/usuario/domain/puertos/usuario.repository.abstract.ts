@@ -1,4 +1,4 @@
-import { Usuario } from './usuario.model.js'
+import { Usuario } from "../models/usuario.model.js" 
 
 export type NuevoUsuario = Pick<
     Usuario,
@@ -21,6 +21,8 @@ export abstract class UsuarioRepository {
     abstract findAll(page: number, limit: number): Promise<Usuario[]>
     abstract findById(id: number): Promise<Usuario | null>
     abstract exists(id: number): Promise<boolean>
+    /** Indica si hay un usuario activo con ese email (se compara en minúsculas, como se guarda). */
+    abstract existsActivoByEmail(email: string): Promise<boolean>
     abstract create(datos: NuevoUsuario): Promise<void>
     abstract update(id: number, cambios: CambiosUsuario): Promise<boolean>
     abstract delete(id: number): Promise<boolean>

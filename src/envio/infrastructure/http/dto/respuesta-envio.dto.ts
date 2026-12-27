@@ -1,6 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger'
 import { Expose } from 'class-transformer'
-import { EstadoEnvio } from '../../../domain/envio.interface.js'
+import { EstadoEnvio } from '../../../domain/enums/estado-envio.enum.js'
 
 export class RespuestaEnvioDto {
     @ApiProperty({ type: Number })

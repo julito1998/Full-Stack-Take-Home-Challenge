@@ -3,7 +3,7 @@ import { NotificacionCanalEnvioEntity } from './notificacion-canal-envio.entity.
 import {
     Notificacion,
     NotificacionEnvio,
-} from '../../domain/notificacion.model.js'
+} from '../../domain/models/notificacion.model.js'
 import { toEnvio } from '../../../envio/infrastructure/typeorm/envio-entity.mapper.js'
 
 export function toNotificacionEnvio(

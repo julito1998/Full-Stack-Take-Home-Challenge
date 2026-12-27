@@ -1,5 +1,5 @@
 import { UsuarioEntity } from './usuario.entity.js'
-import { Usuario } from '../../domain/usuario.model.js'
+import { Usuario } from '../../domain/models/usuario.model.js' 
 import { toNotificacion } from '../../../notificacion/infrastructure/typeorm/notificacion-entity.mapper.js'
 
 export function toUsuario(entity: UsuarioEntity): Usuario {

@@ -1,4 +1,4 @@
-import { Notificacion } from '../../notificacion/domain/notificacion.model.js'
+import { Notificacion } from "../../../notificacion/domain/models/notificacion.model.js" 
 
 export class Usuario {
     readonly id: number

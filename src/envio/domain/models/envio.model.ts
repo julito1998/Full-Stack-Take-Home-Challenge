@@ -1,4 +1,4 @@
-import { EstadoEnvio } from './envio.interface.js'
+import { EstadoEnvio } from "../enums/estado-envio.enum.js" 
 
 /** Modelo de dominio de un envío. No depende de TypeORM. */
 export class Envio {

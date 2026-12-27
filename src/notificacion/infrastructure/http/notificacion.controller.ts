@@ -12,6 +12,7 @@ import {
     SerializeOptions,
 } from '@nestjs/common'
 import {
+    ApiBadGatewayResponse,
     ApiBadRequestResponse,
     ApiConflictResponse,
     ApiNotFoundResponse,
@@ -24,15 +25,16 @@ import {
 } from './dto/actualizar-notificacion.dto.js'
 import { RespuestaNotificacionesDto } from './dto/respuesta-notificaciones.dto.js'
 import { RespuestaNotificacionEnvioDto } from './dto/respuesta-notificacion-envio.dto.js'
-import { AsociarEnvioDto } from './dto/asociar-envio.dto.js'
+import { CrearEnvioNotificacionDto } from './dto/crear-envio-notificacion.dto.js'
 import { AsociacionEnvioParamDto } from './dto/asociacion-envio-param.dto.js'
 import {
     ERROR_400,
     ERROR_404,
     ERROR_409,
-} from '../../../common/swagger/respuestas-error.js'
-import { IdParamDto } from '../../../common/dto/id-param.dto.js'
-import { PaginacionQueryDto } from '../../../common/dto/paginacion-query.dto.js'
+    ERROR_502,
+} from '../../../common/infrastructure/swagger/respuestas-error.js'
+import { IdParamDto } from '../../../common/infrastructure/dto/id-param.dto.js'
+import { PaginacionQueryDto } from '../../../common/infrastructure/dto/paginacion-query.dto.js'
 
 @Controller('notificaciones')
 @SerializeOptions({
@@ -116,16 +118,20 @@ export class NotificacionController {
         return this.notificacionService.findEnvios(params.id)
     }
 
+    /** Crea el envío a partir de la notificación y lo ejecuta por el canal elegido. */
     @Post(':id/envios')
     @ApiBadRequestResponse(ERROR_400)
     @ApiNotFoundResponse(ERROR_404)
-    @ApiConflictResponse(ERROR_409)
+    @ApiBadGatewayResponse(ERROR_502)
     @HttpCode(201)
-    asociarEnvio(
+    crearEnvio(
         @Param() params: IdParamDto,
-        @Body() asociarEnvioDto: AsociarEnvioDto
+        @Body() crearEnvioNotificacionDto: CrearEnvioNotificacionDto
     ): Promise<void> {
-        return this.notificacionService.asociarEnvio(params.id, asociarEnvioDto)
+        return this.notificacionService.crearEnvio(
+            params.id,
+            crearEnvioNotificacionDto
+        )
     }
 
     @Delete(':id/envios/:idAsociacion')

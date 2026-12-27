@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common'
 import { InjectRepository } from '@nestjs/typeorm'
 import { Repository } from 'typeorm'
 import { UsuarioEntity } from './usuario.entity.js'
-import { Usuario } from '../../domain/usuario.model.js'
+import { Usuario } from '../../domain/models/usuario.model.js'
 import { toUsuario } from './usuario-entity.mapper.js'
 import { EmailYaRegistradoError } from '../../domain/errors/email-ya-registrado.error.js'
 import { UsuarioConNotificacionesError } from '../../domain/errors/usuario-con-notificaciones.error.js'
@@ -14,7 +14,7 @@ import {
     CambiosUsuario,
     NuevoUsuario,
     UsuarioRepository,
-} from '../../domain/usuario.repository.abstract.js'
+} from '../../domain/puertos/usuario.repository.abstract.js'
 
 @Injectable()
 export class UsuarioTypeOrmRepository implements UsuarioRepository {

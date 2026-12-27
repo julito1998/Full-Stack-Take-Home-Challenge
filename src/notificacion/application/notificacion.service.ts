@@ -1,16 +1,26 @@
 import { Injectable } from '@nestjs/common'
+import { CanalEnvio } from '../../envio/domain/enums/canal-envio.enum.js'
+import { EstrategiaEnvioFactory } from '../../envio/application/estrategia-envio.factory.js'
 import {
     Notificacion,
     NotificacionEnvio,
-} from '../domain/notificacion.model.js'
+} from '../domain/models/notificacion.model.js'
 import {
     CambiosNotificacion,
     NotificacionRepository,
-    NuevaAsociacionEnvio,
     NuevaNotificacion,
-} from '../domain/notificacion.repository.abstract.js'
+} from '../domain/puertos/notificacion.repository.abstract.js'
 import { NotificacionNoEncontradaError } from '../domain/errors/notificacion-no-encontrada.error.js'
 import { AsociacionEnvioNoEncontradaError } from '../domain/errors/asociacion-envio-no-encontrada.error.js'
+
+
+/** Datos que informa quien pide el envío: el resto se deriva de la notificación. */
+export interface NuevoEnvioNotificacion {
+    canal: CanalEnvio
+    destinatario: string
+    numero?: string
+    fecha?: Date
+}
 
 /** PUT: reemplazo completo de los campos editables. */
 export type DatosReemplazarNotificacion = Required<CambiosNotificacion>
@@ -22,7 +32,8 @@ export type DatosReemplazarNotificacion = Required<CambiosNotificacion>
 @Injectable()
 export class NotificacionService {
     constructor(
-        private readonly notificacionRepository: NotificacionRepository
+        private readonly notificacionRepository: NotificacionRepository,
+        private readonly estrategiaEnvioFactory: EstrategiaEnvioFactory
     ) {}
 
     findAll(page: number, limit: number): Promise<Notificacion[]> {
@@ -84,10 +95,29 @@ export class NotificacionService {
         return this.notificacionRepository.findEnvios(id)
     }
 
-    async asociarEnvio(id: number, datos: NuevaAsociacionEnvio): Promise<void> {
-        await this.asegurarQueExiste(id)
-        const { idEnvio, canal } = datos
-        return this.notificacionRepository.asociarEnvio(id, { idEnvio, canal })
+    /**
+     * Crea el envío de la notificación y lo ejecuta con la estrategia del canal.
+     * El mensaje es título + contenido y el remitente es quien creó la notificación.
+     */
+    async crearEnvio(id: number, datos: NuevoEnvioNotificacion): Promise<void> {
+        const notificacion = await this.findOne(id)
+        if (!notificacion.creadoPor) {
+            throw new Error(`La notificación ${id} no tiene creador cargado`)
+        }
+        const { canal, destinatario, numero, fecha } = datos
+
+        const estrategia = this.estrategiaEnvioFactory.crear(canal, {
+            idNotificacion: notificacion.id,
+            remitente: notificacion.creadoPor.email,
+            destinatario,
+            mensaje: `${notificacion.titulo}\n\n${notificacion.contenido}`,
+            asunto: notificacion.titulo,
+            contenido: notificacion.contenido,
+            numero,
+            fecha,
+        })
+        notificacion.setStrategyEnvio(estrategia)
+        await notificacion.ejecutarStrategyEnvio()
     }
 
     async desasociarEnvio(id: number, idAsociacion: number): Promise<void> {

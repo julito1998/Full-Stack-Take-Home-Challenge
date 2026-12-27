@@ -1,5 +1,5 @@
 import { Entity, Column, PrimaryGeneratedColumn } from 'typeorm'
-import { EstadoEnvio } from '../../domain/envio.interface.js'
+import { EstadoEnvio } from '../../domain/enums/estado-envio.enum.js'
 
 @Entity('envios')
 export class EnvioEntity {
