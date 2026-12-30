@@ -12,6 +12,7 @@
         "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
         "typeorm": "nest build && typeorm -d dist/common/infrastructure/database/data-source.js",
         "migration:generate": "npm run typeorm -- migration:generate",
+        "seed": "nest build && node dist/seed.js",
         "migration:run": "npm run typeorm -- migration:run",
         "migration:revert": "npm run typeorm -- migration:revert",
         "migration:show": "npm run typeorm -- migration:show",

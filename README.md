@@ -148,7 +148,32 @@ npm run start:dev
 
 ## Precarga de datos
 
-Pendiente: todavía no hay datos de ejemplo. Con la base vacía, el primer usuario se crea con `POST /auth/sign-up`.
+Para cargar datos de ejemplo en la base de desarrollo, con la base levantada y las migraciones aplicadas:
+
+```bash
+npm run seed
+```
+
+Crea tres usuarios, todos con la contraseña `password123`:
+
+| Email | Notificaciones | Envíos |
+|---|---|---|
+| `ana@example.com` | Bienvenida, Mantenimiento programado | Email y SMS de la bienvenida |
+| `bruno@example.com` | Reunión de equipo | Notificación interna a Ana |
+| `carla@example.com` | Ninguna | Ninguno |
+
+Para probar, iniciar sesión con `POST /auth/login`. Carla sirve para comprobar que no se pueden modificar las notificaciones de otro usuario.
+
+El script ([src/seed.ts](src/seed.ts)) usa los mismos servicios que la API, así que las contraseñas quedan hasheadas y cada envío pasa por las validaciones de su canal. No corre con `NODE_ENV=production`.
+
+Se puede correr varias veces: los usuarios que ya existen se saltean, sin cambiar sus datos. Para volver a cargar todo desde cero (**borra la base de desarrollo**):
+
+```bash
+docker compose down -v
+docker compose up -d
+npm run migration:run
+npm run seed
+```
 
 ## Cómo correr los tests
 
@@ -210,7 +235,6 @@ Pendiente: la API todavía no está desplegada.
 
 - **Integración continua:** correr lint, build y tests en cada push, publicar los badges y no permitir un deploy si fallan los tests.
 - **Deployment:** desplegar la API y verificar que quede funcionando.
-- **Precarga de datos:** agregar un script con datos de ejemplo.
 - **Pre-commit hooks:** automatizar formato y lint.
 - **Envíos reales:** reemplazar los servicios simulados de email y SMS por proveedores.
 - **Renovaciones de sesión simultáneas:** detallada a continuación.

@@ -120,6 +120,7 @@ export default defineConfig([
                 { pattern: 'src/*/*.module.ts', category: 'composicion' },
                 { pattern: 'src/app.module.ts', category: 'composicion' },
                 { pattern: 'src/main.ts', category: 'composicion' },
+                { pattern: 'src/seed.ts', category: 'composicion' },
                 // Variables de entorno: solo las lee infraestructura
                 { pattern: 'src/config.ts', category: 'configuracion' },
             ],
@@ -155,7 +156,7 @@ export default defineConfig([
                             },
                         },
                         {
-                            // Los *.module.ts, app.module.ts y main.ts arman la app: pueden importar todo
+                            // Los *.module.ts, app.module.ts main.ts y seed.ts arman la app: pueden importar todo
                             from: { file: { categories: 'composicion' } },
                             allow: {
                                 to: [
@@ -182,6 +183,27 @@ export default defineConfig([
                                 'Import no permitido: el dominio ({{from.element.captured.feature}}) no puede depender ' +
                                 'de la librería externa "{{dependency.source}}". ' +
                                 'Usá código propio del dominio o definí un puerto que implemente infraestructura.',
+                        },
+                    ],
+                },
+            ],
+        },
+    },
+    {
+        // Los adaptadores de entrada pasan por la capa de aplicación: los
+        // puertos de repositorio solo los toca la persistencia (typeorm).
+        files: ['src/*/infrastructure/**/*.ts'],
+        ignores: ['src/*/infrastructure/typeorm/**'],
+        rules: {
+            'no-restricted-imports': [
+                'error',
+                {
+                    patterns: [
+                        {
+                            regex: '/domain/.+\\.repository\\.abstract(\\.js)?$',
+                            message:
+                                'Import no permitido: infraestructura no usa repositorios directo. ' +
+                                'Pasá por un servicio de la capa de aplicación.',
                         },
                     ],
                 },
